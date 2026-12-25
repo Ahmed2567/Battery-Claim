@@ -134,6 +134,7 @@ const tr=t=>t.split(/(\uE000[^\uE001]*\uE001)/).map(p=>p[0]==='\uE000'?p.slice(1
 function fix(n){if(n.nodeType===3){n.nodeValue=tr(n.nodeValue);return}if(n.nodeType!==1)return;if(n.tagName==='OPTION'&&!n.hasAttribute('value'))n.value=n.textContent;if(n.placeholder)n.placeholder=tr(n.placeholder);n.childNodes.forEach(fix)}
 new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(fix))).observe($('main'),{childList:true,subtree:true});
 function setLang(){const h=document.documentElement;h.lang=lang;h.dir=lang==='en'?'ltr':'rtl';$('#lang').textContent=lang==='en'?'اردو':'\uE000English\uE001';$('#out').textContent='لاگ آؤٹ'}
+const L=(en,ur)=>lang==='en'?en:ur;
 firebase.initializeApp(window.FB);
 const auth=firebase.auth(),db=firebase.firestore();db.enablePersistence().catch(()=>{});
 const mail=n=>n+'@claims.local';
@@ -173,7 +174,7 @@ if(x==='owner'){let c;try{c=await auth.createUserWithEmailAndPassword(mail(n),p)
 if(x==='new'&&me?.role==='admin'){const a2=firebase.apps.find(a=>a.name==='new')||firebase.initializeApp(window.FB,'new');const c=await a2.auth().createUserWithEmailAndPassword(mail(n),p);
  await db.doc('users/'+c.user.uid).set({n,role:'employee',on:true,p:{add:true}});await a2.auth().signOut();say('محفوظ ہو گیا');draw()}
 }catch(z){say(ea(z.code||z.message),1)}});
-let photo='';const L=(en,ur)=>lang==='en'?en:ur;
+let photo='';
 document.addEventListener('change',e=>{const t=e.target;if(t.id!=='photo'||!t.files[0])return;const im=new Image(),u=URL.createObjectURL(t.files[0]);
 im.onload=()=>{const k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.6);URL.revokeObjectURL(u);$('#prev').innerHTML=`<div class="c"><img alt="preview" src="${photo}"></div>`};im.src=u});
 const HEAD=['Claim ID','Battery code','Customer','Company','Model','Claim type','Received','Sale date','Months','Expiry','Status','Reject reason','BTR','Adjusted on','Reference','Returned'];
