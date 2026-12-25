@@ -18,7 +18,7 @@ button.p,nav .on{background:var(--a);border-color:var(--a);color:var(--bg)}
 .c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0;overflow-wrap:anywhere}
 .w{border:2px solid var(--w)}label{display:block}label input[type=checkbox]{width:auto;margin-inline-end:8px}
 bdi{font-weight:700}
-body::before{content:"🔋 Battery Claims  👑";display:block;text-align:center;padding:16px;font-weight:800;font-size:20px;color:#ffe08a;background:linear-gradient(135deg,#0b1f4d,#3b1d72)}
+body::before{content:"🔋 Battery Claims v3 👑";display:block;text-align:center;padding:16px;font-weight:800;font-size:20px;color:#ffe08a;background:linear-gradient(135deg,#0b1f4d,#3b1d72)}
 button{font-weight:600;cursor:pointer}button.p,nav .on{background:linear-gradient(135deg,#f6c453,#d99a1e);border-color:#d99a1e;color:#1b1400}
 nav [data-tab]::before{display:block;font-size:22px}nav [data-tab="0"]::before{content:"➕"}nav [data-tab="1"]::before{content:"🔍"}nav [data-tab="2"]::before{content:"📦"}nav [data-tab="3"]::before{content:"📊"}nav [data-tab="4"]::before{content:"📒"}nav [data-tab="5"]::before{content:"👥"}
 .c{border-radius:14px;box-shadow:0 3px 10px #0002;border-inline-start:5px solid #d99a1e}.c img{max-width:100%;border-radius:8px}
@@ -29,6 +29,7 @@ nav [data-tab]::before{display:block;font-size:22px}nav [data-tab="0"]::before{c
 <button id="lang" data-x="lang"></button><button id="out" data-x="out" hidden>لاگ آؤٹ</button><input id="who" type="hidden">
 <nav id="nav"></nav><div id="msg" role="status"></div><div id="v"></div>
 </main>
+<script>addEventListener('error',e=>{const d=document.createElement('div');d.dir='ltr';d.style.cssText='background:#b3261e;color:#fff;padding:12px;overflow-wrap:anywhere';d.textContent='ERROR: '+(e.message?e.message+' (line '+e.lineno+')':'could not load '+(e.target.src||e.target.href));document.documentElement.appendChild(d)},true)</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
