@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<title>Battery Claims</title>
+<meta name="claude:search" content="A battery warranty claim register in Urdu. Staff enter claims, get a warning for a repeated battery code, make BTRs of up to ten batteries and record partial company adjustments.">
+<style>
+:root{--bg:#f3f5f7;--card:#fff;--ink:#17202a;--line:#cfd6dd;--a:#0b6e4f;--w:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10161b;--card:#1a232b;--ink:#e8eef2;--line:#36444f;--a:#35b58a;--w:#ff8a80;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10161b;--card:#1a232b;--ink:#e8eef2;--line:#36444f;--a:#35b58a;--w:#ff8a80;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:12px}
+nav{display:flex;gap:4px}nav button{flex:1;margin:0;padding:8px 2px}
+input,select,button{font:inherit;width:100%;box-sizing:border-box;padding:9px;margin:4px 0;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+button.p,nav .on{background:var(--a);border-color:var(--a);color:var(--bg)}
+.c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0;overflow-wrap:anywhere}
+.w{border:2px solid var(--w)}label{display:block}label input[type=checkbox]{width:auto;margin-inline-end:8px}
+bdi{font-weight:700}
+body::before{content:"🔋 Battery Claims  👑";display:block;text-align:center;padding:16px;font-weight:800;font-size:20px;color:#ffe08a;background:linear-gradient(135deg,#0b1f4d,#3b1d72)}
+button{font-weight:600;cursor:pointer}button.p,nav .on{background:linear-gradient(135deg,#f6c453,#d99a1e);border-color:#d99a1e;color:#1b1400}
+nav [data-tab]::before{display:block;font-size:22px}nav [data-tab="0"]::before{content:"➕"}nav [data-tab="1"]::before{content:"🔍"}nav [data-tab="2"]::before{content:"📦"}nav [data-tab="3"]::before{content:"📊"}nav [data-tab="4"]::before{content:"📒"}nav [data-tab="5"]::before{content:"👥"}
+.c{border-radius:14px;box-shadow:0 3px 10px #0002;border-inline-start:5px solid #d99a1e}.c img{max-width:100%;border-radius:8px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g div{padding:12px;border-radius:14px;color:#fff;text-align:center;background:#1d4ed8}.g div:nth-child(4n+2){background:#6d28d9}.g div:nth-child(4n+3){background:#0f766e}.g div:nth-child(4n){background:#b45309}.g b{display:block;font-size:26px}
+</style>
+</head>
+<body><main>
+<button id="lang" data-x="lang"></button><button id="out" data-x="out" hidden>لاگ آؤٹ</button><input id="who" type="hidden">
+<nav id="nav"></nav><div id="msg" role="status"></div><div id="v"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s),KEY='claims1';
+let D={b:[],t:[]},tab=0,n=1,okRepeat='',q='';
+D.c=[];
+const ea=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';'),esc=s=>'\uE000'+ea(s)+'\uE001';
+const bd=s=>'<bdi>'+esc(s)+'</bdi>';
+const today=()=>new Date().toLocaleDateString('en-CA');
+const norm=s=>s.replace(/\s/g,'').toUpperCase();
+const last={};
+const PATH={b:x=>'batteries/'+x.id,t:x=>'btrs/'+encodeURIComponent(x.co+'|'+norm(x.no)),c:x=>'customers/'+encodeURIComponent(norm(x.name))};
+function save(){const w=db.batch();let n=0;for(const k in PATH)for(const x of D[k]){const p=PATH[k](x),j=JSON.stringify(x);if(last[p]!==j){w.set(db.doc(p),JSON.parse(j),{merge:true});last[p]=j;n++}}
+if(n)w.commit().catch(e=>say(L('Server refused: ','سرور نے رد کیا: ')+ea(e.code),1));return true}
+function say(t,bad){$('#msg').innerHTML=t?`<div class="c ${bad?'w':''}">${t}</div>`:'';if(t)scrollTo(0,0)}
+function log(b,text){b.h.push({at:new Date().toLocaleString('en-GB'),by:$('#who').value.trim(),text})}
+function expiry(d,m){const[y,mo,da]=d.split('-').map(Number);const last=new Date(Date.UTC(y,mo-1+m+1,0));last.setUTCDate(Math.min(da,last.getUTCDate()));return last.toISOString().slice(0,10)}
+const ST={received:'موصول',approved:'منظور',rejected:'ریجیکٹ'};
+const company=b=>b.adj?'ایڈجسٹ ہو گئی':b.btr?'کمپنی پینڈنگ':'BTR میں نہیں';
+const inp=(id,ph,type='text',extra='')=>`<input id="${id}" type="${type}" placeholder="${ph}" ${extra}>`;
+const dt=(id,label,val='')=>`<label>${label}<input id="${id}" type="date" value="${val}"></label>`;
+const list=(id,k)=>`<datalist id="${id}">${[...new Set(D.b.map(b=>b[k]))].map(x=>`<option value="${ea(x)}">`).join('')}</datalist>`;
+
+function info(b){return `<div>${b.photo?`<img alt="battery" src="${ea(b.photo)}">`:''}کوڈ ${bd(b.code)} (کلیم #${b.id})<br>${esc(b.cust)} — ${esc(b.co)} / ${esc(b.item)}<br>
+وصولی ${b.rec} · سیل ${b.sale} · وارنٹی ختم ${b.exp}${b.exp<b.rec?' <b>(وارنٹی ختم شدہ)</b>':''}<br>
+${esc(b.type)} · ${ST[b.st]} · ${company(b)}${b.btr?' · '+bd(b.btr):''}${b.ret?' · واپس '+b.ret:''}${b.why?'<br>ریجیکٹ وجہ: '+ea(b.why):''}
+<details><summary>مکمل ہسٹری</summary>${b.h.map(h=>`<div>${h.at} — ${esc(h.by)}: ${ea(h.text)}</div>`).join('')}</details></div>`}
+
+function card(b){return `<div class="c">${info(b)}
+${b.st==='received'?`<button class="p" data-a="approve" data-i="${b.id}">منظور کریں</button>
+<select id="why${b.id}"><option value="">ریجیکٹ کی وجہ چنیں</option><option>بیٹری صحیح ہے</option><option>اوور چارج</option><option>وارنٹی کارڈ شیڈول کے مطابق</option><option>دیگر</option></select><button data-a="reject" data-i="${b.id}">ریجیکٹ کریں</button>`:''}
+${b.st!=='received'&&!b.ret?`<button data-a="ret" data-i="${b.id}">گاہک کو واپس کی</button>`:''}${me.role==='admin'?`<button data-x="del" data-i="${b.id}">ڈیلیٹ</button>`:''}</div>`}
+
+const found=()=>D.b.filter(b=>!q||[b.code,b.cust,b.co,b.item,b.btr,b.id,b.adj?.ref].join('|').toLowerCase().includes(q.toLowerCase())||norm(b.code).includes(norm(q))).reverse().slice(0,50).map(card).join('')||'<p>کوئی ریکارڈ نہیں</p>';
+
+const views=[
+['نیا کلیم',()=>`${dt('rec','وصولی کی تاریخ',today())}<label>${L('Account','کھاتہ')}<select id="cust"><option value="Cash in Hand">Cash in Hand</option>${D.c.map(c=>`<option value="${ea(c.name)}">${esc(c.name)}</option>`).join('')}</select></label>
+${inp('co','کمپنی','text','list="col"')}${list('col','co')}${inp('item','بیٹری ماڈل','text','list="il"')}${list('il','item')}
+<select id="type">${['Dry Damage','Sales Problem','Backup Problem','Terminal Problem','Strap Disconnected','Other'].map(x=>`<option>${x}</option>`).join('')}</select>
+<div id="codes">${codeBox()}</div><button data-a="more">+ ایک اور بیٹری</button>
+${dt('sale','سیل کی تاریخ')}${inp('months','وارنٹی مہینے','number','min="0" inputmode="numeric"')}<div id="exp" role="status"></div>${inp('rem','ریمارکس')}
+<label>📷 ${L('Photo (optional)','تصویر (اختیاری)')}<input id="photo" type="file" accept="image/*"></label><div id="prev"></div><div id="rep"></div><button class="p" data-a="add">کلیم محفوظ کریں</button>`],
+['ریکارڈ',()=>`${inp('q','کوڈ، گاہک، کمپنی، BTR تلاش کریں','search',`value="${ea(q)}"`)}<div id="res">${found()}</div>`],
+['BTR',()=>{const free=D.b.filter(b=>b.st==='approved'&&!b.btr);
+return `<div class="c"><b>نیا BTR (زیادہ سے زیادہ 10)</b>
+<select id="bco"><option value="">کمپنی چنیں</option>${[...new Set(free.map(b=>b.co))].map(c=>`<option value="${ea(c)}">${esc(c)}</option>`).join('')}</select>
+<div id="pick"></div>${inp('bno','BTR نمبر')}${dt('bdate','BTR تاریخ',today())}<button class="p" data-a="btr">BTR بنائیں</button></div>`+
+D.t.map((t,i)=>{const bs=D.b.filter(b=>t.ids.includes(b.id)),p=bs.filter(b=>!b.adj);
+return `<div class="c">${bd(t.no)} — ${esc(t.co)} — ${t.date}<br>کل ${bs.length} · ایڈجسٹ ${bs.length-p.length} · باقی ${p.length} · <b>${!p.length?'مکمل':p.length<bs.length?'جزوی':'پینڈنگ'}</b>
+${bs.map(b=>`<label>${b.adj?'✓':`<input type="checkbox" class="adj${i}" value="${b.id}">`} ${bd(b.code)} ${b.adj?`${b.adj.date} ${esc(b.adj.ref)}`:'(باقی)'}</label>`).join('')}
+${p.length?`${dt('ad'+i,'ایڈجسٹمنٹ تاریخ',today())}${inp('ar'+i,'ریفرنس نمبر')}<button data-a="adj" data-i="${i}">منتخب بیٹریاں ایڈجسٹ کریں</button>`:''}</div>`}).reverse().join('')}],
+['خلاصہ',()=>`<div class="g">${[['آج وصول',b=>b.rec===today()],['کل کلیم',()=>1],['معائنہ باقی',b=>b.st==='received'],['منظور',b=>b.st==='approved'],['ریجیکٹ',b=>b.st==='rejected'],['دکان میں موجود',b=>!b.ret&&!b.btr],['کمپنی کو جمع',b=>b.btr],['ایڈجسٹ',b=>b.adj],['کمپنی پینڈنگ',b=>b.btr&&!b.adj],['گاہک کو واپس',b=>b.ret]].map(([l,f])=>`<div>${l}<b>${D.b.filter(f).length}</b></div>`).join('')}</div>${me.role==='admin'?`<button class="p" data-e="xls">📗 ${L('Backup to Excel','ایکسل بیک اپ')}</button><button class="p" data-e="pdf">📕 ${L('Backup to PDF','پی ڈی ایف بیک اپ')}</button>`:''}`]];
+function codeBox(){return `<input class="code" dir="ltr" placeholder="بیٹری کوڈ" autocomplete="off">`}
+function draw(){photo='';$('#out').hidden=!me;if(!me)return gate();$('#nav').innerHTML=views.slice(0,me.role==='admin'?6:5).map((x,i)=>`<button data-tab="${i}" class="${i===tab?'on':''}">${x[0]}</button>`).join('');$('#v').innerHTML=views[tab][1]();okRepeat=''}
+const prior=code=>D.b.filter(b=>norm(b.code)===norm(code));
+
+document.addEventListener('input',e=>{const t=e.target;
+if(t.id==='sale'||t.id==='months'||t.id==='rec'){const s=$('#sale').value,m=$('#months').value;let h='';if(s&&m!==''&&Number.isInteger(+m)&&+m>=0&&+m<=600){const x=expiry(s,+m);h=`<div class="c ${x<$('#rec').value?'w':''}">وارنٹی ختم: <b><bdi>${x.split('-').reverse().join('-')}</bdi></b>${x<$('#rec').value?' — وارنٹی ختم شدہ':''}</div>`}$('#exp').innerHTML=h}
+if(t.id==='who'){try{localStorage.setItem('who',t.value)}catch(x){}}
+if(t.id==='q'){q=t.value;$('#res').innerHTML=found()}
+if(t.classList.contains('code')){okRepeat='';const old=[...document.querySelectorAll('.code')].flatMap(x=>x.value.trim()?prior(x.value):[]);
+$('#rep').innerHTML=old.length?`<div class="c w"><b>⚠️ خبردار: یہ بیٹری پہلے بھی آ چکی ہے</b>${old.map(info).join('<hr>')}</div>`:''}
+if(t.id==='bco')$('#pick').innerHTML=D.b.filter(b=>b.st==='approved'&&!b.btr&&b.co===t.value).map(b=>`<label><input type="checkbox" class="pk" value="${b.id}">${bd(b.code)} — ${esc(b.cust)}</label>`).join('')});
+
+document.addEventListener('click',e=>{const el=e.target.closest('button');if(!el)return;
+if(el.dataset.tab){tab=+el.dataset.tab;say('');return draw()}
+if(!el.dataset.a)return;
+const need={add:'add',more:'add',approve:'status',reject:'status',ret:'status',btr:'btr',adj:'adj'}[el.dataset.a];if(!me||me.role!=='admin'&&!me.p[need])return say('اجازت نہیں',1);
+const a=el.dataset.a,i=+el.dataset.i,b=D.b.find(x=>x.id===i),val=id=>$('#'+id).value.trim();
+if(a==='more')return $('#codes').insertAdjacentHTML('beforeend',codeBox());
+if(!$('#who').value.trim())return say('پہلے اوپر اپنا نام لکھیں',1);
+if(a==='add'){
+ const codes=[...document.querySelectorAll('.code')].map(x=>x.value).filter(x=>x.trim());
+ if(!codes.length||!val('co')||!val('item')||!val('rec')||!val('sale')||val('months')==='')return say('کمپنی، ماڈل، کوڈ، تاریخیں اور وارنٹی مہینے ضروری ہیں',1);
+ if(new Set(codes.map(norm)).size<codes.length)return say('ایک ہی کوڈ دو بار لکھا گیا ہے',1);
+ if(val('sale')>val('rec'))return say('سیل کی تاریخ وصولی کے بعد نہیں ہو سکتی',1);
+ const months=Number(val('months'));if(!Number.isInteger(months)||months<0)return say('وارنٹی مہینے درست لکھیں',1);
+ const live=codes.flatMap(prior).find(x=>x.st!=='rejected'||!x.ret);
+ if(live)return say('محفوظ نہیں ہوا: اس کوڈ کا کلیم پہلے سے موجود ہے'+info(live),1);
+ const sig=codes.map(norm).join();
+ if(codes.some(c=>prior(c).length)&&okRepeat!==sig){okRepeat=sig;el.textContent='ہسٹری دیکھ لی، دوبارہ درج کریں';return say('یہ بیٹری پہلے ریجیکٹ ہو کر واپس گئی تھی۔ نیچے ہسٹری دیکھیں، پھر تصدیق کا بٹن دبائیں۔',1)}
+ codes.forEach(code=>{const x={id:Date.now()*100+Math.floor(Math.random()*100),code,rec:val('rec'),cust:val('cust')||'Cash in Hand',co:val('co'),item:val('item'),type:val('type'),sale:val('sale'),exp:expiry(val('sale'),months),st:'received',photo,h:[]};
+ log(x,'کلیم وصول ہوا '+val('rem'));D.b.push(x)});
+ if(save()){draw();say(codes.length+' کلیم محفوظ ہو گئے')}return}
+if(a==='approve'){b.st='approved';log(b,'کلیم منظور')}
+if(a==='reject'){const w=val('why'+i);if(!w)return say('ریجیکٹ کی وجہ چنیں',1);b.st='rejected';b.why=w;log(b,'ریجیکٹ: '+w)}
+if(a==='ret'){b.ret=today();log(b,'گاہک کو واپس')}
+if(a==='btr'){const ids=[...document.querySelectorAll('.pk:checked')].map(x=>+x.value),no=val('bno'),co=val('bco');
+ if(!no||!val('bdate')||!ids.length)return say('کمپنی، BTR نمبر، تاریخ اور بیٹریاں ضروری ہیں',1);
+ if(ids.length>10)return say('ایک BTR میں 10 سے زیادہ بیٹریاں نہیں ہو سکتیں',1);
+ if(D.t.some(t=>t.co===co&&norm(t.no)===norm(no)))return say('یہ BTR نمبر پہلے سے موجود ہے',1);
+ D.t.push({no,co,date:val('bdate'),ids});D.b.filter(x=>ids.includes(x.id)).forEach(x=>{x.btr=no;log(x,'BTR '+no+' میں کمپنی کو جمع')})}
+if(a==='adj'){const ids=[...document.querySelectorAll('.adj'+i+':checked')].map(x=>+x.value),date=val('ad'+i),ref=val('ar'+i);
+ if(!ids.length||date<D.t[i].date)return say('بیٹریاں چنیں اور تاریخ BTR کے بعد کی رکھیں',1);
+ D.b.filter(x=>ids.includes(x.id)&&!x.adj).forEach(x=>{x.adj={date,ref};log(x,'کمپنی ایڈجسٹمنٹ '+date+' '+ref)})}
+if(save()){say('محفوظ ہو گیا');draw()}});
+let me=null,lang='en';try{lang=localStorage.getItem('lang')||'en'}catch(e){}
+const DICT=[["نیا کلیم", "New Claim"], ["ریکارڈ", "Records"], ["خلاصہ", "Summary"], ["صارفین", "Users"], ["لاگ آؤٹ", "Log out"], ["لاگ ان", "Log in"], ["ایڈمن اکاؤنٹ بنائیں", "Create Admin account"], ["یوزر نیم", "Username"], ["پاس ورڈ (کم از کم 6)", "Password (min 6)"], ["غلط یوزر نیم یا پاس ورڈ", "Wrong username or password"], ["نیا ملازم", "Add employee"], ["یوزر نیم موجود ہے یا معلومات نامکمل", "Username exists or details incomplete"], ["کلیم درج کرنا", "Enter claims"], ["منظوری / واپسی", "Approve / return"], ["BTR بنانا", "Make BTR"], ["ایڈجسٹمنٹ کرنا", "Record adjustment"], ["فعال", "Active"], ["اجازت نہیں", "Not allowed"], ["ڈیلیٹ کی تصدیق", "Confirm delete"], ["ڈیلیٹ", "Delete"], ["BTR والی بیٹری ڈیلیٹ نہیں ہو سکتی", "A battery on a BTR cannot be deleted"], ["وصولی کی تاریخ", "Receiving date"], ["گاہک / ڈیلر (خالی = Cash in Hand)", "Customer / Dealer (blank = Cash in Hand)"], ["کمپنی", "Company"], ["بیٹری ماڈل", "Battery model"], ["+ ایک اور بیٹری", "+ Another battery"], ["سیل کی تاریخ", "Sale date"], ["وارنٹی مہینے", "Warranty months"], ["ریمارکس", "Remarks"], ["کلیم محفوظ کریں", "Save claim"], ["کوڈ، گاہک، کمپنی، BTR تلاش کریں", "Search code, customer, company, BTR"], ["نیا BTR (زیادہ سے زیادہ 10)", "New BTR (max 10)"], ["کمپنی چنیں", "Choose company"], ["BTR نمبر", "BTR number"], ["BTR تاریخ", "BTR date"], ["BTR بنائیں", "Create BTR"], ["ایڈجسٹمنٹ تاریخ", "Adjustment date"], ["ریفرنس نمبر", "Reference no."], ["منتخب بیٹریاں ایڈجسٹ کریں", "Adjust selected"], ["کوئی ریکارڈ نہیں", "No records"], ["بیٹری کوڈ", "Battery code"], ["کوڈ", "Code"], ["کلیم", "Claim"], ["وصولی", "Received"], ["سیل", "Sale"], ["وارنٹی ختم شدہ", "Warranty expired"], ["وارنٹی ختم", "Warranty ends"], ["ریجیکٹ وجہ", "Reject reason"], ["مکمل ہسٹری", "Full history"], ["منظور کریں", "Approve"], ["ریجیکٹ کی وجہ چنیں", "Choose reject reason"], ["بیٹری صحیح ہے", "Battery is OK"], ["اوور چارج", "Overcharged"], ["وارنٹی کارڈ شیڈول کے مطابق", "Warranty card schedule"], ["دیگر", "Other"], ["ریجیکٹ کریں", "Reject"], ["گاہک کو واپس کی", "Returned to customer"], ["موصول", "Received"], ["منظور", "Approved"], ["ریجیکٹ", "Rejected"], ["ایڈجسٹ ہو گئی", "Adjusted"], ["کمپنی پینڈنگ", "Company pending"], ["BTR میں نہیں", "Not on BTR"], ["واپس", "Returned"], ["کل کلیم", "Total claims"], ["کل", "Total"], ["ایڈجسٹ", "Adjusted"], ["باقی", "Pending"], ["مکمل", "Fully adjusted"], ["جزوی", "Partial"], ["پینڈنگ", "Pending"], ["آج وصول", "Received today"], ["معائنہ باقی", "Awaiting inspection"], ["دکان میں موجود", "In shop"], ["کمپنی کو جمع", "Sent to company"], ["گاہک کو واپس", "Returned to customers"], ["خبردار: یہ بیٹری پہلے بھی آ چکی ہے", "Warning: this battery came before"], ["ریکارڈ محفوظ نہیں ہوا!", "Record was not saved!"], ["کمپنی، ماڈل، کوڈ، تاریخیں اور وارنٹی مہینے ضروری ہیں", "Company, model, code, dates and warranty months are required"], ["ایک ہی کوڈ دو بار لکھا گیا ہے", "The same code is entered twice"], ["سیل کی تاریخ وصولی کے بعد نہیں ہو سکتی", "Sale date cannot be after receiving date"], ["وارنٹی مہینے درست لکھیں", "Enter valid warranty months"], ["محفوظ نہیں ہوا: اس کوڈ کا کلیم پہلے سے موجود ہے", "Not saved: a claim with this code already exists"], ["ہسٹری دیکھ لی، دوبارہ درج کریں", "History checked, enter again"], ["یہ بیٹری پہلے ریجیکٹ ہو کر واپس گئی تھی۔ نیچے ہسٹری دیکھیں، پھر تصدیق کا بٹن دبائیں۔", "This battery was rejected and returned before. Check the history below, then confirm."], ["کلیم محفوظ ہو گئے", "claim(s) saved"], ["کلیم وصول ہوا", "Claim received"], ["کلیم منظور", "Claim approved"], ["کمپنی، BTR نمبر، تاریخ اور بیٹریاں ضروری ہیں", "Company, BTR number, date and batteries are required"], ["ایک BTR میں 10 سے زیادہ بیٹریاں نہیں ہو سکتیں", "A BTR cannot hold more than 10 batteries"], ["یہ BTR نمبر پہلے سے موجود ہے", "This BTR number already exists"], ["میں کمپنی کو جمع", "sent to company"], ["بیٹریاں چنیں اور تاریخ BTR کے بعد کی رکھیں", "Select batteries and use a date on or after the BTR date"], ["کمپنی ایڈجسٹمنٹ", "Company adjustment"], ["محفوظ ہو گیا", "Saved"]].sort((a,b)=>b[0].length-a[0].length);
+const tr=t=>t.split(/(\uE000[^\uE001]*\uE001)/).map(p=>p[0]==='\uE000'?p.slice(1,-1):lang==='en'?DICT.reduce((x,[u,e])=>x.split(u).join(e),p):p).join('');
+function fix(n){if(n.nodeType===3){n.nodeValue=tr(n.nodeValue);return}if(n.nodeType!==1)return;if(n.tagName==='OPTION'&&!n.hasAttribute('value'))n.value=n.textContent;if(n.placeholder)n.placeholder=tr(n.placeholder);n.childNodes.forEach(fix)}
+new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(fix))).observe($('main'),{childList:true,subtree:true});
+function setLang(){const h=document.documentElement;h.lang=lang;h.dir=lang==='en'?'ltr':'rtl';$('#lang').textContent=lang==='en'?'اردو':'\uE000English\uE001';$('#out').textContent='لاگ آؤٹ'}
+firebase.initializeApp(window.FB);
+const auth=firebase.auth(),db=firebase.firestore();db.enablePersistence().catch(()=>{});
+const mail=n=>n+'@claims.local';
+const PERM={add:'کلیم درج کرنا',status:'منظوری / واپسی',btr:'BTR بنانا',adj:'ایڈجسٹمنٹ کرنا'};
+const creds=()=>inp('un','یوزر نیم','text','autocapitalize="none"')+inp('pw','پاس ورڈ (کم از کم 6)','password');
+function gate(){$('#nav').innerHTML='';$('#v').innerHTML=creds()+`<button class="p" data-x="login">${L('Log in','لاگ ان')}</button><button data-x="owner">${L('First time: create Admin','پہلی بار: ایڈمن بنائیں')}</button>`}
+let acc='Cash in Hand',subs=[];
+const mine=()=>D.b.filter(b=>b.cust===acc);
+views.push([L('Ledger','کھاتہ'),()=>`<div class="c"><b>${L('New account','نیا کھاتہ')}</b>${inp('cn',L('Shopkeeper name','دکاندار کا نام'))}${inp('cm',L('Mobile','موبائل'),'tel')}${inp('ca',L('Address','پتہ'))}<button data-x="cust">${L('Create account','کھاتہ بنائیں')}</button></div>
+<select id="acc">${['Cash in Hand',...D.c.map(c=>c.name)].map(n=>`<option value="${ea(n)}" ${n===acc?'selected':''}>${esc(n)}</option>`).join('')}</select>
+<div class="c">${L('Total','کل')}: ${mine().length} · ${L('In shop','دکان میں')}: ${mine().filter(b=>!b.ret&&!b.btr).length} · ${L('Company pending','کمپنی پینڈنگ')}: ${mine().filter(b=>b.btr&&!b.adj).length}</div><button class="p" data-x="ledger">📕 ${L('Ledger PDF','لیجر PDF')}</button>${mine().map(info).map(h=>`<div class="c">${h}</div>`).join('')}`]);
+views.push(['صارفین',()=>`<div class="c"><b>نیا ملازم</b>${creds()}<button class="p" data-x="new">نیا ملازم</button></div>`+D.u.map((u,i)=>u.role==='admin'?'':`<div class="c">${bd(u.n)}${Object.entries({...PERM,on:'فعال'}).map(([k,l])=>`<label><input type="checkbox" data-u="${i}" data-k="${k}" ${(k==='on'?u.on:u.p[k])?'checked':''}>${l}</label>`).join('')}</div>`).join('')]);
+function refresh(){if(!me)return;if(tab===1&&$('#res')){$('#res').innerHTML=found();return}
+if(![...$('#v').querySelectorAll('input:not([type=date]):not([data-k])')].some(i=>i.type==='checkbox'?i.checked:i.value))draw()}
+function watch(){const on=(col,k)=>subs.push(db.collection(col).onSnapshot(q=>{D[k]=q.docs.map(d=>{const x=d.data();if(k==='u')x.uid=d.id;else last[d.ref.path]=JSON.stringify(x);return x});if(k==='b')D.b.sort((a,b)=>a.id-b.id);refresh()},e=>say(ea(e.code),1)));
+on('batteries','b');on('btrs','t');on('customers','c');if(me.role==='admin')on('users','u')}
+auth.onAuthStateChanged(u=>{subs.forEach(x=>x());subs=[];me=null;D.b=[];D.t=[];D.c=[];D.u=[];if(!u)return draw();
+subs.push(db.doc('users/'+u.uid).onSnapshot({includeMetadataChanges:true},d=>{const x=d.data();if(!x||d.metadata.hasPendingWrites)return;if(!x.on){auth.signOut();return}const first=!me;me=x;$('#who').value=x.n;if(first){watch();draw()}},e=>say(ea(e.code),1)))});
+document.addEventListener('change',e=>{if(e.target.id==='acc'){acc=e.target.value;return draw()}const d=e.target.dataset;if(!d.k||me?.role!=='admin')return;const u=D.u[d.u];
+db.doc('users/'+u.uid).update(d.k==='on'?{on:e.target.checked}:{['p.'+d.k]:e.target.checked}).catch(z=>say(ea(z.code),1))});
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-x]');if(!el)return;const x=el.dataset.x,val=i=>$('#'+i).value.trim();
+if(x==='lang'){lang=lang==='en'?'ur':'en';try{localStorage.setItem('lang',lang)}catch(z){}setLang();return draw()}
+if(x==='out'){tab=0;q='';return auth.signOut()}
+try{
+if(x==='del'){if(me?.role!=='admin')return;const b=D.b.find(y=>y.id===+el.dataset.i);if(b.btr)return say('BTR والی بیٹری ڈیلیٹ نہیں ہو سکتی',1);
+ if(!el.dataset.ok){el.dataset.ok=1;el.textContent='ڈیلیٹ کی تصدیق';return}
+ const w=db.batch();w.set(db.doc('deleted/'+b.id),{...b,by:me.n,at:new Date().toISOString()});w.delete(db.doc('batteries/'+b.id));await w.commit();return}
+if(x==='ledger')return await give('ledger-'+today()+'.pdf',pdf(mine(),'Ledger: '+acc));
+if(x==='cust'){const name=val('cn');if(!me.p.add&&me.role!=='admin')return say('اجازت نہیں',1);
+ if(!name||norm(name)===norm('Cash in Hand')||D.c.some(c=>norm(c.name)===norm(name)))return say(L('Name missing or already exists','نام خالی ہے یا پہلے سے موجود ہے'),1);
+ D.c.push({name,mobile:val('cm'),address:val('ca')});save();acc=name;return draw()}
+const n=val('un').toLowerCase(),p=$('#pw').value;
+if(!/^[a-z0-9._-]{3,}$/.test(n)||p.length<6)return say(L('Username: 3+ English letters or numbers. Password: 6+','یوزر نیم: کم از کم 3 انگریزی حروف۔ پاس ورڈ: کم از کم 6'),1);
+if(x==='login')await auth.signInWithEmailAndPassword(mail(n),p);
+if(x==='owner'){let c;try{c=await auth.createUserWithEmailAndPassword(mail(n),p)}catch(z){c=await auth.signInWithEmailAndPassword(mail(n),p)}
+ const w=db.batch();w.set(db.doc('meta/owner'),{uid:c.user.uid});w.set(db.doc('users/'+c.user.uid),{n,role:'admin',on:true,p:{}});await w.commit()}
+if(x==='new'&&me?.role==='admin'){const a2=firebase.apps.find(a=>a.name==='new')||firebase.initializeApp(window.FB,'new');const c=await a2.auth().createUserWithEmailAndPassword(mail(n),p);
+ await db.doc('users/'+c.user.uid).set({n,role:'employee',on:true,p:{add:true}});await a2.auth().signOut();say('محفوظ ہو گیا');draw()}
+}catch(z){say(ea(z.code||z.message),1)}});
+let photo='';const L=(en,ur)=>lang==='en'?en:ur;
+document.addEventListener('change',e=>{const t=e.target;if(t.id!=='photo'||!t.files[0])return;const im=new Image(),u=URL.createObjectURL(t.files[0]);
+im.onload=()=>{const k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.6);URL.revokeObjectURL(u);$('#prev').innerHTML=`<div class="c"><img alt="preview" src="${photo}"></div>`};im.src=u});
+const HEAD=['Claim ID','Battery code','Customer','Company','Model','Claim type','Received','Sale date','Months','Expiry','Status','Reject reason','BTR','Adjusted on','Reference','Returned'];
+const row=b=>[b.id,b.code,b.cust,b.co,b.item,b.type,b.rec,b.sale,(b.h.length,(new Date(b.exp).getUTCFullYear()-new Date(b.sale).getUTCFullYear())*12+new Date(b.exp).getUTCMonth()-new Date(b.sale).getUTCMonth()),b.exp,b.st,b.why==null?'':tr(b.why),b.btr||'',b.adj?.date||'',b.adj?.ref||'',b.ret||''];
+let dl=null;window.claude?.use?.('downloads').then(x=>dl=x);
+async function give(filename,data){if(dl)return dl.save({filename,data});if(window.claude)throw 0;const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}
+const q2=v=>'"'+String(v).replace(/"/g,'""')+'"';
+function csv(){const cell=(v,i)=>{v=String(v);if(i===1)return q2('="'+v.replace(/"/g,'""')+'"');return q2(/^[=+@-]/.test(v)?"'"+v:v)};
+return new Blob(['\ufeff'+[HEAD,...D.b.map(row)].map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv'})}
+function pdf(rows=D.b,title='Battery Claims Backup'){const d=new jspdf.jsPDF(),c=document.createElement('canvas');c.width=1240;c.height=1754;const g=c.getContext('2d');let y,pages=0;
+const flush=()=>{if(pages++)d.addPage();d.addImage(c.toDataURL('image/jpeg',.8),'JPEG',0,0,210,297)};
+const clear=()=>{g.fillStyle='#fff';g.fillRect(0,0,1240,1754);g.fillStyle='#000';g.font='bold 32px sans-serif';g.fillText(title+' — '+today(),60,70);g.font='22px sans-serif';y=130};
+clear();rows.forEach(b=>{if(y>1600){flush();clear()}const r=row(b);for(let i=0;i<16;i+=4){g.fillText(r.slice(i,i+4).map((v,j)=>HEAD[i+j]+': '+v).join('  |  '),60,y,1120);y+=30}g.fillRect(60,y-12,1120,1);y+=24});
+flush();return d.output('blob')}
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-e]');if(!el||me?.role!=='admin')return;
+try{const x=el.dataset.e==='xls';await give('battery-claims-'+today()+(x?'.csv':'.pdf'),x?csv():pdf())}catch(z){say(L('File was not saved','فائل محفوظ نہیں ہوئی'),1)}});
+setLang();
+if('serviceWorker' in navigator&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js');
+draw();
+</script>
+</body>
+</html>
