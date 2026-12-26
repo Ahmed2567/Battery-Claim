@@ -18,11 +18,12 @@ button.p,nav .on{background:var(--a);border-color:var(--a);color:var(--bg)}
 .c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0;overflow-wrap:anywhere}
 .w{border:2px solid var(--w)}label{display:block}label input[type=checkbox]{width:auto;margin-inline-end:8px}
 bdi{font-weight:700}
-body::before{content:"🔋 Battery Claims v3 👑";display:block;text-align:center;padding:16px;font-weight:800;font-size:20px;color:#ffe08a;background:linear-gradient(135deg,#0b1f4d,#3b1d72)}
+body::before{content:"🔋 Battery Claims v5 👑";display:block;text-align:center;padding:16px;font-weight:800;font-size:20px;color:#ffe08a;background:linear-gradient(135deg,#0b1f4d,#3b1d72)}
 button{font-weight:600;cursor:pointer}button.p,nav .on{background:linear-gradient(135deg,#f6c453,#d99a1e);border-color:#d99a1e;color:#1b1400}
 nav [data-tab]::before{display:block;font-size:22px}nav [data-tab="0"]::before{content:"➕"}nav [data-tab="1"]::before{content:"🔍"}nav [data-tab="2"]::before{content:"📦"}nav [data-tab="3"]::before{content:"📊"}nav [data-tab="4"]::before{content:"📒"}nav [data-tab="5"]::before{content:"👥"}
 .c{border-radius:14px;box-shadow:0 3px 10px #0002;border-inline-start:5px solid #d99a1e}.c img{max-width:100%;border-radius:8px}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g div{padding:12px;border-radius:14px;color:#fff;text-align:center;background:#1d4ed8}.g div:nth-child(4n+2){background:#6d28d9}.g div:nth-child(4n+3){background:#0f766e}.g div:nth-child(4n){background:#b45309}.g b{display:block;font-size:26px}
+.shop{text-align:center;font-size:34px;font-weight:900;border-bottom:3px solid;margin-bottom:8px}.shop small{font-size:16px}.eh{margin:18px 0 6px}.eh b{display:block;font-size:22px;font-weight:900}th{font-weight:800}.x{overflow-x:auto}table{border-collapse:collapse;white-space:nowrap;font-size:14px}th,td{border:1px solid var(--line);padding:4px 8px}
 </style>
 </head>
 <body><main>
@@ -69,8 +70,7 @@ ${b.st!=='received'&&!b.ret?`<button data-a="ret" data-i="${b.id}">گاہک کو
 const found=()=>D.b.filter(b=>!q||[b.code,b.cust,b.co,b.item,b.btr,b.id,b.adj?.ref].join('|').toLowerCase().includes(q.toLowerCase())||norm(b.code).includes(norm(q))).reverse().slice(0,50).map(card).join('')||'<p>کوئی ریکارڈ نہیں</p>';
 
 const views=[
-['نیا کلیم',()=>`${dt('rec','وصولی کی تاریخ',today())}<label>${L('Account','کھاتہ')}<select id="cust"><option value="Cash in Hand">Cash in Hand</option>${D.c.map(c=>`<option value="${ea(c.name)}">${esc(c.name)}</option>`).join('')}</select></label>
-${inp('co','کمپنی','text','list="col"')}${list('col','co')}${inp('item','بیٹری ماڈل','text','list="il"')}${list('il','item')}
+['نیا کلیم',()=>`${dt('rec','وصولی کی تاریخ',today())}<label>${L('Account','کھاتہ')}<select id="cust"><option value="Cash in Hand">Cash in Hand</option>${D.c.map(c=>`<option value="${ea(c.name)}">${esc(c.name)}</option>`).join('')}</select></label>${inp('person',L('Customer name (Cash in Hand)','گاہک کا نام (کیش ان ہینڈ)'))}${inp('phone',L('Phone number','فون نمبر'),'tel')}${inp('co','کمپنی','text','list="col"')}${list('col','co')}${inp('item','بیٹری ماڈل','text','list="il"')}${list('il','item')}
 <select id="type">${['Dry Damage','Sales Problem','Backup Problem','Terminal Problem','Strap Disconnected','Other'].map(x=>`<option>${x}</option>`).join('')}</select>
 <div id="codes">${codeBox()}</div><button data-a="more">+ ایک اور بیٹری</button>
 ${dt('sale','سیل کی تاریخ')}${inp('months','وارنٹی مہینے','number','min="0" inputmode="numeric"')}<div id="exp" role="status"></div>${inp('rem','ریمارکس')}
@@ -114,9 +114,10 @@ if(a==='add'){
  if(live)return say('محفوظ نہیں ہوا: اس کوڈ کا کلیم پہلے سے موجود ہے'+info(live),1);
  const sig=codes.map(norm).join();
  if(codes.some(c=>prior(c).length)&&okRepeat!==sig){okRepeat=sig;el.textContent='ہسٹری دیکھ لی، دوبارہ درج کریں';return say('یہ بیٹری پہلے ریجیکٹ ہو کر واپس گئی تھی۔ نیچے ہسٹری دیکھیں، پھر تصدیق کا بٹن دبائیں۔',1)}
- codes.forEach(code=>{const x={id:Date.now()*100+Math.floor(Math.random()*100),code,rec:val('rec'),cust:val('cust')||'Cash in Hand',co:val('co'),item:val('item'),type:val('type'),sale:val('sale'),exp:expiry(val('sale'),months),st:'received',photo,h:[]};
+ const no=new Date().toLocaleString('sv').replace(/\D/g,'').slice(2),acct=val('cust')||'Cash in Hand',walk=acct==='Cash in Hand';
+ codes.forEach(code=>{const x={role:me.role,claim:no,person:walk?val('person'):'',phone:walk?val('phone'):'',months,id:Date.now()*100+Math.floor(Math.random()*100),code,rec:val('rec'),cust:val('cust')||'Cash in Hand',co:val('co'),item:val('item'),type:val('type'),sale:val('sale'),exp:expiry(val('sale'),months),st:'received',photo,h:[]};
  log(x,'کلیم وصول ہوا '+val('rem'));D.b.push(x)});
- if(save()){draw();say(codes.length+' کلیم محفوظ ہو گئے')}return}
+ const added=D.b.slice(-codes.length);if(save()){draw();say(codes.length+' کلیم محفوظ ہو گئے');askPdf(added,acct)}return}
 if(a==='approve'){b.st='approved';log(b,'کلیم منظور')}
 if(a==='reject'){const w=val('why'+i);if(!w)return say('ریجیکٹ کی وجہ چنیں',1);b.st='rejected';b.why=w;log(b,'ریجیکٹ: '+w)}
 if(a==='ret'){b.ret=today();log(b,'گاہک کو واپس')}
@@ -128,7 +129,9 @@ if(a==='btr'){const ids=[...document.querySelectorAll('.pk:checked')].map(x=>+x.
 if(a==='adj'){const ids=[...document.querySelectorAll('.adj'+i+':checked')].map(x=>+x.value),date=val('ad'+i),ref=val('ar'+i);
  if(!ids.length||date<D.t[i].date)return say('بیٹریاں چنیں اور تاریخ BTR کے بعد کی رکھیں',1);
  D.b.filter(x=>ids.includes(x.id)&&!x.adj).forEach(x=>{x.adj={date,ref};log(x,'کمپنی ایڈجسٹمنٹ '+date+' '+ref)})}
-if(save()){say('محفوظ ہو گیا');draw()}});
+const done=a==='btr'?D.t[D.t.length-1].ids:a==='adj'?[...document.querySelectorAll('.adj'+i+':checked')].map(x=>+x.value):[i];
+const rows=D.b.filter(x=>done.includes(x.id)),names=new Set(rows.map(x=>x.cust));
+if(save()){say('محفوظ ہو گیا');draw();if(rows.length)askPdf(rows,names.size===1?rows[0].cust:null)}});
 let me=null,lang='en';try{lang=localStorage.getItem('lang')||'en'}catch(e){}
 const DICT=[["نیا کلیم", "New Claim"], ["ریکارڈ", "Records"], ["خلاصہ", "Summary"], ["صارفین", "Users"], ["لاگ آؤٹ", "Log out"], ["لاگ ان", "Log in"], ["ایڈمن اکاؤنٹ بنائیں", "Create Admin account"], ["یوزر نیم", "Username"], ["پاس ورڈ (کم از کم 6)", "Password (min 6)"], ["غلط یوزر نیم یا پاس ورڈ", "Wrong username or password"], ["نیا ملازم", "Add employee"], ["یوزر نیم موجود ہے یا معلومات نامکمل", "Username exists or details incomplete"], ["کلیم درج کرنا", "Enter claims"], ["منظوری / واپسی", "Approve / return"], ["BTR بنانا", "Make BTR"], ["ایڈجسٹمنٹ کرنا", "Record adjustment"], ["فعال", "Active"], ["اجازت نہیں", "Not allowed"], ["ڈیلیٹ کی تصدیق", "Confirm delete"], ["ڈیلیٹ", "Delete"], ["BTR والی بیٹری ڈیلیٹ نہیں ہو سکتی", "A battery on a BTR cannot be deleted"], ["وصولی کی تاریخ", "Receiving date"], ["گاہک / ڈیلر (خالی = Cash in Hand)", "Customer / Dealer (blank = Cash in Hand)"], ["کمپنی", "Company"], ["بیٹری ماڈل", "Battery model"], ["+ ایک اور بیٹری", "+ Another battery"], ["سیل کی تاریخ", "Sale date"], ["وارنٹی مہینے", "Warranty months"], ["ریمارکس", "Remarks"], ["کلیم محفوظ کریں", "Save claim"], ["کوڈ، گاہک، کمپنی، BTR تلاش کریں", "Search code, customer, company, BTR"], ["نیا BTR (زیادہ سے زیادہ 10)", "New BTR (max 10)"], ["کمپنی چنیں", "Choose company"], ["BTR نمبر", "BTR number"], ["BTR تاریخ", "BTR date"], ["BTR بنائیں", "Create BTR"], ["ایڈجسٹمنٹ تاریخ", "Adjustment date"], ["ریفرنس نمبر", "Reference no."], ["منتخب بیٹریاں ایڈجسٹ کریں", "Adjust selected"], ["کوئی ریکارڈ نہیں", "No records"], ["بیٹری کوڈ", "Battery code"], ["کوڈ", "Code"], ["کلیم", "Claim"], ["وصولی", "Received"], ["سیل", "Sale"], ["وارنٹی ختم شدہ", "Warranty expired"], ["وارنٹی ختم", "Warranty ends"], ["ریجیکٹ وجہ", "Reject reason"], ["مکمل ہسٹری", "Full history"], ["منظور کریں", "Approve"], ["ریجیکٹ کی وجہ چنیں", "Choose reject reason"], ["بیٹری صحیح ہے", "Battery is OK"], ["اوور چارج", "Overcharged"], ["وارنٹی کارڈ شیڈول کے مطابق", "Warranty card schedule"], ["دیگر", "Other"], ["ریجیکٹ کریں", "Reject"], ["گاہک کو واپس کی", "Returned to customer"], ["موصول", "Received"], ["منظور", "Approved"], ["ریجیکٹ", "Rejected"], ["ایڈجسٹ ہو گئی", "Adjusted"], ["کمپنی پینڈنگ", "Company pending"], ["BTR میں نہیں", "Not on BTR"], ["واپس", "Returned"], ["کل کلیم", "Total claims"], ["کل", "Total"], ["ایڈجسٹ", "Adjusted"], ["باقی", "Pending"], ["مکمل", "Fully adjusted"], ["جزوی", "Partial"], ["پینڈنگ", "Pending"], ["آج وصول", "Received today"], ["معائنہ باقی", "Awaiting inspection"], ["دکان میں موجود", "In shop"], ["کمپنی کو جمع", "Sent to company"], ["گاہک کو واپس", "Returned to customers"], ["خبردار: یہ بیٹری پہلے بھی آ چکی ہے", "Warning: this battery came before"], ["ریکارڈ محفوظ نہیں ہوا!", "Record was not saved!"], ["کمپنی، ماڈل، کوڈ، تاریخیں اور وارنٹی مہینے ضروری ہیں", "Company, model, code, dates and warranty months are required"], ["ایک ہی کوڈ دو بار لکھا گیا ہے", "The same code is entered twice"], ["سیل کی تاریخ وصولی کے بعد نہیں ہو سکتی", "Sale date cannot be after receiving date"], ["وارنٹی مہینے درست لکھیں", "Enter valid warranty months"], ["محفوظ نہیں ہوا: اس کوڈ کا کلیم پہلے سے موجود ہے", "Not saved: a claim with this code already exists"], ["ہسٹری دیکھ لی، دوبارہ درج کریں", "History checked, enter again"], ["یہ بیٹری پہلے ریجیکٹ ہو کر واپس گئی تھی۔ نیچے ہسٹری دیکھیں، پھر تصدیق کا بٹن دبائیں۔", "This battery was rejected and returned before. Check the history below, then confirm."], ["کلیم محفوظ ہو گئے", "claim(s) saved"], ["کلیم وصول ہوا", "Claim received"], ["کلیم منظور", "Claim approved"], ["کمپنی، BTR نمبر، تاریخ اور بیٹریاں ضروری ہیں", "Company, BTR number, date and batteries are required"], ["ایک BTR میں 10 سے زیادہ بیٹریاں نہیں ہو سکتیں", "A BTR cannot hold more than 10 batteries"], ["یہ BTR نمبر پہلے سے موجود ہے", "This BTR number already exists"], ["میں کمپنی کو جمع", "sent to company"], ["بیٹریاں چنیں اور تاریخ BTR کے بعد کی رکھیں", "Select batteries and use a date on or after the BTR date"], ["کمپنی ایڈجسٹمنٹ", "Company adjustment"], ["محفوظ ہو گیا", "Saved"]].sort((a,b)=>b[0].length-a[0].length);
 const tr=t=>t.split(/(\uE000[^\uE001]*\uE001)/).map(p=>p[0]==='\uE000'?p.slice(1,-1):lang==='en'?DICT.reduce((x,[u,e])=>x.split(u).join(e),p):p).join('');
@@ -144,9 +147,9 @@ const creds=()=>inp('un','یوزر نیم','text','autocapitalize="none"')+inp('
 function gate(){$('#nav').innerHTML='';$('#v').innerHTML=creds()+`<button class="p" data-x="login">${L('Log in','لاگ ان')}</button><button data-x="owner">${L('First time: create Admin','پہلی بار: ایڈمن بنائیں')}</button>`}
 let acc='Cash in Hand',subs=[];
 const mine=()=>D.b.filter(b=>b.cust===acc);
-views.push([L('Ledger','کھاتہ'),()=>`<div class="c"><b>${L('New account','نیا کھاتہ')}</b>${inp('cn',L('Shopkeeper name','دکاندار کا نام'))}${inp('cm',L('Mobile','موبائل'),'tel')}${inp('ca',L('Address','پتہ'))}<button data-x="cust">${L('Create account','کھاتہ بنائیں')}</button></div>
+views.push([L('Ledger','کھاتہ'),()=>`<details class="c"><summary><b>${L('New account','نیا کھاتہ')}</b></summary>${inp('cn',L('Shopkeeper name','دکاندار کا نام'))}${inp('cm',L('Mobile','موبائل'),'tel')}${inp('ca',L('Address','پتہ'))}<button data-x="cust">${L('Create account','کھاتہ بنائیں')}</button></details>
 <select id="acc">${['Cash in Hand',...D.c.map(c=>c.name)].map(n=>`<option value="${ea(n)}" ${n===acc?'selected':''}>${esc(n)}</option>`).join('')}</select>
-<div class="c">${L('Total','کل')}: ${mine().length} · ${L('In shop','دکان میں')}: ${mine().filter(b=>!b.ret&&!b.btr).length} · ${L('Company pending','کمپنی پینڈنگ')}: ${mine().filter(b=>b.btr&&!b.adj).length}</div><button class="p" data-x="ledger">📕 ${L('Ledger PDF','لیجر PDF')}</button>${mine().map(info).map(h=>`<div class="c">${h}</div>`).join('')}`]);
+<div class="c">${L('Total','کل')}: ${mine().length} · ${L('In shop','دکان میں')}: ${mine().filter(b=>!b.ret&&!b.btr).length} · ${L('Company pending','کمپنی پینڈنگ')}: ${mine().filter(b=>b.btr&&!b.adj).length}</div><button class="p" data-x="ledger">📕 ${L('Ledger PDF','لیجر PDF')}</button>${sheet(mine(),acc)}`]);
 views.push(['صارفین',()=>`<div class="c"><b>نیا ملازم</b>${creds()}<button class="p" data-x="new">نیا ملازم</button></div>`+D.u.map((u,i)=>u.role==='admin'?'':`<div class="c">${bd(u.n)}${Object.entries({...PERM,on:'فعال'}).map(([k,l])=>`<label><input type="checkbox" data-u="${i}" data-k="${k}" ${(k==='on'?u.on:u.p[k])?'checked':''}>${l}</label>`).join('')}</div>`).join('')]);
 function refresh(){if(!me)return;if(tab===1&&$('#res')){$('#res').innerHTML=found();return}
 if(![...$('#v').querySelectorAll('input:not([type=date]):not([data-k])')].some(i=>i.type==='checkbox'?i.checked:i.value))draw()}
@@ -163,7 +166,7 @@ try{
 if(x==='del'){if(me?.role!=='admin')return;const b=D.b.find(y=>y.id===+el.dataset.i);if(b.btr)return say('BTR والی بیٹری ڈیلیٹ نہیں ہو سکتی',1);
  if(!el.dataset.ok){el.dataset.ok=1;el.textContent='ڈیلیٹ کی تصدیق';return}
  const w=db.batch();w.set(db.doc('deleted/'+b.id),{...b,by:me.n,at:new Date().toISOString()});w.delete(db.doc('batteries/'+b.id));await w.commit();return}
-if(x==='ledger')return await give('ledger-'+today()+'.pdf',pdf(mine(),'Ledger: '+acc));
+if(x==='ledger')return await give('ledger-'+today()+'.pdf',pdf(mine(),acc));
 if(x==='cust'){const name=val('cn');if(!me.p.add&&me.role!=='admin')return say('اجازت نہیں',1);
  if(!name||norm(name)===norm('Cash in Hand')||D.c.some(c=>norm(c.name)===norm(name)))return say(L('Name missing or already exists','نام خالی ہے یا پہلے سے موجود ہے'),1);
  D.c.push({name,mobile:val('cm'),address:val('ca')});save();acc=name;return draw()}
@@ -185,13 +188,30 @@ async function give(filename,data){if(dl)return dl.save({filename,data});if(wind
 const q2=v=>'"'+String(v).replace(/"/g,'""')+'"';
 function csv(){const cell=(v,i)=>{v=String(v);if(i===1)return q2('="'+v.replace(/"/g,'""')+'"');return q2(/^[=+@-]/.test(v)?"'"+v:v)};
 return new Blob(['\ufeff'+[HEAD,...D.b.map(row)].map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv'})}
-function pdf(rows=D.b,title='Battery Claims Backup'){const d=new jspdf.jsPDF(),c=document.createElement('canvas');c.width=1240;c.height=1754;const g=c.getContext('2d');let y,pages=0;
-const flush=()=>{if(pages++)d.addPage();d.addImage(c.toDataURL('image/jpeg',.8),'JPEG',0,0,210,297)};
-const clear=()=>{g.fillStyle='#fff';g.fillRect(0,0,1240,1754);g.fillStyle='#000';g.font='bold 32px sans-serif';g.fillText(title+' — '+today(),60,70);g.font='22px sans-serif';y=130};
-clear();rows.forEach(b=>{if(y>1600){flush();clear()}const r=row(b);for(let i=0;i<16;i+=4){g.fillText(r.slice(i,i+4).map((v,j)=>HEAD[i+j]+': '+v).join('  |  '),60,y,1120);y+=30}g.fillRect(60,y-12,1120,1);y+=24});
+const SHOP='SHAH G TRADERS',ADDR='ADDRESS: RAHIM YAR KHAN';
+const COLS=['Group (Company)','Battery Type','Qty','Battery Code','Sale Date','Warranty (Months)','Expiry Date','Status'];
+const dmy=d=>d?d.split('-').reverse().join('-'):'';
+const mo=b=>b.months??((+b.exp.slice(0,4)-+b.sale.slice(0,4))*12+(+b.exp.slice(5,7))-+b.sale.slice(5,7));
+const status=b=>({received:'Received',approved:'Approved',rejected:'Rejected'}[b.st])+(b.adj?', Adjusted':b.btr?', At company':'')+(b.ret?', Returned':'');
+const cells=b=>[b.co,b.item,1,b.code,dmy(b.sale),mo(b),dmy(b.exp),status(b)];
+function groups(rows){const g=new Map();[...rows].sort((a,b)=>a.id-b.id).forEach(b=>{const k=b.claim||b.id;g.set(k,[...(g.get(k)||[]),b])});return[...g]}
+const by=b=>{const n=b.h[0]?.by||'',role=b.role||(me&&me.n===n?me.role:(D.u||[]).find(u=>u.n===n)?.role);return (role?(role==='admin'?'Admin':'User')+' - ':'')+n};
+const headline=(k,l,account)=>{const b=l[0];return['Claim ID: '+k,'Entry by: '+by(b),account===null?'Account: '+b.cust:'',account===null||account==='Cash in Hand'?'Customer: '+(b.person||'-')+(b.phone?'  Phone: '+b.phone:''):''].filter(Boolean).join('     ')};
+function who(rows,account){if(account===null)return[rows.length===D.b.length?'All claims':'Selected claims'];if(account!=='Cash in Hand'){const c=D.c.find(x=>x.name===account)||{};return['Shopkeeper: '+account,'Phone: '+(c.mobile||''),'Address: '+(c.address||'')]}
+const p=[...new Set(rows.map(b=>JSON.stringify([b.person||'',b.phone||''])))];if(p.length===1){const[n,t]=JSON.parse(p[0]);return['Customer: '+(n||'Cash in Hand'),'Phone: '+t]}return['Account: Cash in Hand']}
+const sheet=(rows,account)=>`<div class="c" dir="ltr"><div class="shop">${esc(SHOP)}<br><small>${esc(ADDR)}</small></div>${who(rows,account).map(x=>'<div><b>'+esc(x)+'</b></div>').join('')}${groups(rows).map(([k,l])=>`<p class="eh"><b>${esc(dmy(l[0].rec))}</b>${esc(headline(k,l,account))}</p><div class="x"><table><tr>${COLS.map(c=>'<th>'+esc(c)+'</th>').join('')}</tr>${l.map(b=>'<tr>'+cells(b).map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')}</table></div>`).join('')}</div>`;
+function pdf(rows,account){const d=new jspdf.jsPDF({orientation:'l'}),c=document.createElement('canvas'),W=[220,230,60,340,160,190,160,274];c.width=1754;c.height=1240;const g=c.getContext('2d');let y,pages=0;
+const flush=()=>{if(pages++)d.addPage();d.addImage(c.toDataURL('image/jpeg',.85),'JPEG',0,0,297,210)};
+const text=(t,x,size,bold,max)=>{g.font=(bold?'bold ':'')+size+'px sans-serif';g.fillText(t,x,y,max)};
+const clear=()=>{g.fillStyle='#fff';g.fillRect(0,0,1754,1240);g.fillStyle='#000';g.textAlign='center';y=75;y=100;text(SHOP,877,84,1);y+=52;text(ADDR,877,34,1);g.textAlign='left';y+=20;g.fillRect(60,y,1634,3);y+=44;who(rows,account).forEach(t=>{text(t,60,34,1,1634);y+=42});y+=14};
+const line=(vals,bold)=>{let x=60;vals.forEach((v,i)=>{g.strokeRect(x,y-28,W[i],40);text(String(v),x+8,21,bold,W[i]-16);x+=W[i]});y+=40};
+clear();groups(rows).forEach(([k,l])=>{const head=()=>{y+=10;text(dmy(l[0].rec),60,42,1);y+=40;text(headline(k,l,account),60,27,1,1634);y+=42;line(COLS,1)};if(y>1030){flush();clear()}head();l.forEach(b=>{if(y>1190){flush();clear();head()}line(cells(b))});y+=30});
 flush();return d.output('blob')}
+function askPdf(rows,account){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:#0009;z-index:20;display:flex;align-items:center;padding:20px';
+o.innerHTML=`<div class="c" style="width:100%"><b>${L('Saved. Do you want a PDF for printing?','محفوظ ہو گیا۔ کیا پرنٹ کے لیے PDF چاہیے؟')}</b><button class="p">${L('Yes, make PDF','جی ہاں، PDF بنائیں')}</button><button>${L('No','نہیں')}</button></div>`;document.body.appendChild(o);
+const[y,n]=o.querySelectorAll('button');n.onclick=()=>o.remove();y.onclick=async()=>{try{await give('claim-'+(rows[0].claim||rows[0].id)+'.pdf',pdf(rows,account));o.remove()}catch(e){o.remove();say(L('File was not saved','فائل محفوظ نہیں ہوئی'),1)}}}
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-e]');if(!el||me?.role!=='admin')return;
-try{const x=el.dataset.e==='xls';await give('battery-claims-'+today()+(x?'.csv':'.pdf'),x?csv():pdf())}catch(z){say(L('File was not saved','فائل محفوظ نہیں ہوئی'),1)}});
+try{const x=el.dataset.e==='xls';await give('battery-claims-'+today()+(x?'.csv':'.pdf'),x?csv():pdf(D.b,null))}catch(z){say(L('File was not saved','فائل محفوظ نہیں ہوئی'),1)}});
 setLang();
 if('serviceWorker' in navigator&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js');
 draw();
