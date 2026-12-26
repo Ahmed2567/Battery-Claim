@@ -1,1 +1,3 @@
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(fetch(e.request,{cache:'no-cache'}).then(r=>{if(r.ok||r.type==='opaque'){const c=r.clone();caches.open('app').then(x=>x.put(e.request,c))}return r}).catch(()=>caches.match(e.request)))});
+self.addEventListener('push',e=>{let d={};try{d=e.data.json().data||{}}catch(x){}e.waitUntil(self.registration.showNotification(d.title||'Shah G Traders',{body:d.body||'',icon:'icon192.png',badge:'icon192.png',vibrate:[200,100,200]}))});
+self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>l.length?l[0].focus():clients.openWindow('./')))});
