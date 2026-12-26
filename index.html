@@ -7,9 +7,9 @@
 <title>Battery Claims</title>
 <meta name="claude:search" content="A battery warranty claim register in Urdu. Staff enter claims, get a warning for a repeated battery code, make BTRs of up to ten batteries and record partial company adjustments.">
 <style>
-:root{--bg:#f3f5f7;--card:#fff;--ink:#17202a;--line:#cfd6dd;--a:#0b6e4f;--w:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10161b;--card:#1a232b;--ink:#e8eef2;--line:#36444f;--a:#35b58a;--w:#ff8a80;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#10161b;--card:#1a232b;--ink:#e8eef2;--line:#36444f;--a:#35b58a;--w:#ff8a80;color-scheme:dark}
+:root{--bg:#eef1f6;--card:#fff;--ink:#14213d;--line:#d5dbe6;--a:#14336b;--w:#b3261e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1420;--card:#19212f;--ink:#e9edf5;--line:#323d51;--a:#8fb0f2;--w:#ff8a80;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1420;--card:#19212f;--ink:#e9edf5;--line:#323d51;--a:#8fb0f2;--w:#ff8a80;color-scheme:dark}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,sans-serif}
 main{max-width:640px;margin:auto;padding:12px}
 nav{display:flex;gap:4px}nav button{flex:1;margin:0;padding:8px 2px}
@@ -18,16 +18,22 @@ button.p,nav .on{background:var(--a);border-color:var(--a);color:var(--bg)}
 .c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0;overflow-wrap:anywhere}
 .w{border:2px solid var(--w)}label{display:block}label input[type=checkbox]{width:auto;margin-inline-end:8px}
 bdi{font-weight:700}
-body::before{content:"🔋 Battery Claims v7 👑";display:block;text-align:center;padding:16px;font-weight:800;font-size:20px;color:#ffe08a;background:linear-gradient(135deg,#0b1f4d,#3b1d72)}
 button{font-weight:600;cursor:pointer}button.p,nav .on{background:linear-gradient(135deg,#f6c453,#d99a1e);border-color:#d99a1e;color:#1b1400}
 nav [data-tab]::before{display:block;font-size:22px}nav [data-tab="0"]::before{content:"➕"}nav [data-tab="1"]::before{content:"🔍"}nav [data-tab="2"]::before{content:"📦"}nav [data-tab="3"]::before{content:"📊"}nav [data-tab="4"]::before{content:"📒"}nav [data-tab="5"]::before{content:"👥"}
 .c{border-radius:14px;box-shadow:0 3px 10px #0002;border-inline-start:5px solid #d99a1e}.c img{max-width:100%;border-radius:8px}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g div{padding:12px;border-radius:14px;color:#fff;text-align:center;background:#1d4ed8}.g div:nth-child(4n+2){background:#6d28d9}.g div:nth-child(4n+3){background:#0f766e}.g div:nth-child(4n){background:#b45309}.g b{display:block;font-size:26px}
 .shop{text-align:center;font-size:34px;font-weight:900;border-bottom:3px solid;margin-bottom:8px}.shop small{font-size:16px}.eh{margin:18px 0 6px}.eh b{display:block;font-size:22px;font-weight:900}th{font-weight:800}.x{overflow-x:auto}table{border-collapse:collapse;white-space:nowrap;font-size:14px}th,td{border:1px solid var(--line);padding:4px 8px}
+header{display:flex;align-items:center;gap:8px;margin:-12px -12px 12px;padding:12px;background:#0f2550;color:#fff;border-bottom:4px solid #e3a82b}
+header div{flex:1;line-height:1.3}header b{display:block;font-size:18px}header small{opacity:.8}header button,header select{width:auto;margin:0;padding:6px 8px;font-size:13px;background:#ffffff1a;color:#fff;border-color:#ffffff40}header option{color:#000;background:#fff}
+main{padding-bottom:96px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));max-width:640px;margin:auto}nav:empty{display:none}nav button{border:0;font-size:11px;line-height:1.4;background:none}
+input,select,button{min-height:44px;border-radius:10px}input[type=checkbox]{min-height:0}
+.c{box-shadow:0 1px 4px #0001;border-inline-start:1px solid var(--line);padding:14px}
+.login{text-align:center;padding:24px 18px;margin-top:24px;border-top:5px solid #e3a82b}.login img{width:80px}.login h1{margin:8px 0 0;font-size:26px}.login input,.login label{text-align:start}.login details{margin-top:16px;font-size:14px}
 </style>
 </head>
 <body><main>
-<button id="lang" data-x="lang"></button><button id="out" data-x="out" hidden>لاگ آؤٹ</button><input id="who" type="hidden">
+<header><div><b>SHAH G TRADERS</b><small>Battery claims v8</small></div><select id="theme" aria-label="Theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><button id="lang" data-x="lang"></button><button id="out" data-x="out" hidden>لاگ آؤٹ</button></header><input id="who" type="hidden">
 <nav id="nav"></nav><div id="msg" role="status"></div><div id="v"></div>
 </main>
 <script>addEventListener('error',e=>{const d=document.createElement('div');d.dir='ltr';d.style.cssText='background:#b3261e;color:#fff;padding:12px;overflow-wrap:anywhere';d.textContent='ERROR: '+(e.message?e.message+' (line '+e.lineno+')':'could not load '+(e.target.src||e.target.href));document.documentElement.appendChild(d)},true)</script>
@@ -144,7 +150,14 @@ const auth=firebase.auth(),db=firebase.firestore();db.enablePersistence().catch(
 const mail=n=>n+'@claims.local';
 const PERM={add:'کلیم درج کرنا',status:'منظوری / واپسی',btr:'BTR بنانا',adj:'ایڈجسٹمنٹ کرنا'};
 const creds=()=>inp('un','یوزر نیم','text','autocapitalize="none"')+inp('pw','پاس ورڈ (کم از کم 6)','password');
-function gate(){$('#nav').innerHTML='';$('#v').innerHTML=creds()+`<button class="p" data-x="login">${L('Log in','لاگ ان')}</button><button data-x="owner">${L('First time: create Admin','پہلی بار: ایڈمن بنائیں')}</button>`}
+const SAVED='********',store=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){}};
+function theme(t){const h=document.documentElement;if(t==='light'||t==='dark')h.dataset.theme=t;else delete h.dataset.theme;$('#theme').value=h.dataset.theme||'system'}
+theme(store('theme'));$('#theme').onchange=e=>{store('theme',e.target.value);theme(e.target.value)};
+function gate(){$('#nav').innerHTML='';const u=auth.currentUser,rem=store('rem')!=='0',name=u?u.email.split('@')[0]:rem?store('user')||'':'';
+$('#v').innerHTML=`<div class="c login"><img src="icon192.png" alt=""><h1>SHAH G TRADERS</h1><div>Rahim Yar Khan</div>
+<input id="un" autocomplete="username" autocapitalize="none" placeholder="${L('Username','یوزر نیم')}" value="${ea(name)}"><input id="pw" type="password" autocomplete="current-password" placeholder="${L('Password','پاس ورڈ')}" value="${u&&rem?SAVED:''}">
+<label><input type="checkbox" id="rem" ${rem?'checked':''}>${L('Remember me','مجھے یاد رکھیں')}</label><button class="p" data-x="login">${L('Log in','لاگ ان')}</button>
+<details><summary>${L('First time setup','پہلی بار سیٹ اپ')}</summary><button data-x="owner">${L('Create Admin with the details above','اوپر والی معلومات سے ایڈمن بنائیں')}</button></details></div>`}
 let acc='Cash in Hand',subs=[];
 const mine=()=>D.b.filter(b=>b.cust===acc);
 views.push([L('Ledger','کھاتہ'),()=>`<details class="c"><summary><b>${L('New account','نیا کھاتہ')}</b></summary>${inp('cn',L('Shopkeeper name','دکاندار کا نام'))}${inp('cm',L('Mobile','موبائل'),'tel')}${inp('ca',L('Address','پتہ'))}<button data-x="cust">${L('Create account','کھاتہ بنائیں')}</button></details>
@@ -155,13 +168,15 @@ function refresh(){if(!me)return;if(tab===1&&$('#res')){$('#res').innerHTML=foun
 if(![...$('#v').querySelectorAll('input:not([type=date]):not([data-k])')].some(i=>i.type==='checkbox'?i.checked:i.value))draw()}
 function watch(){const on=(col,k)=>subs.push(db.collection(col).onSnapshot(q=>{D[k]=q.docs.map(d=>{const x=d.data();if(k==='u')x.uid=d.id;else last[d.ref.path]=JSON.stringify(x);return x});if(k==='b')D.b.sort((a,b)=>a.id-b.id);refresh()},e=>say(ea(e.code),1)));
 on('batteries','b');on('btrs','t');on('customers','c');if(me.role==='admin')on('users','u')}
-auth.onAuthStateChanged(u=>{subs.forEach(x=>x());subs=[];me=null;D.b=[];D.t=[];D.c=[];D.u=[];if(!u)return draw();
-subs.push(db.doc('users/'+u.uid).onSnapshot({includeMetadataChanges:true},d=>{const x=d.data();if(!x||d.metadata.hasPendingWrites)return;if(!x.on){auth.signOut();return}const first=!me;me=x;$('#who').value=x.n;if(first){watch();draw()}},e=>say(ea(e.code),1)))});
+let unlocked=false;
+function reset(){subs.forEach(x=>x());subs=[];me=null;D.b=[];D.t=[];D.c=[];D.u=[]}
+function start(u){reset();subs.push(db.doc('users/'+u.uid).onSnapshot({includeMetadataChanges:true},d=>{const x=d.data();if(!x||d.metadata.hasPendingWrites)return;if(!x.on){auth.signOut();return}const first=!me;me=x;$('#who').value=x.n;if(first){watch();draw()}},e=>say(ea(e.code),1)))}
+auth.onAuthStateChanged(u=>{if(!u){unlocked=false;reset();return draw()}if(!unlocked)return draw();if(!me)start(u)});
 document.addEventListener('change',e=>{if(e.target.id==='acc'){acc=e.target.value;return draw()}const d=e.target.dataset;if(!d.k||me?.role!=='admin')return;const u=D.u[d.u];
 db.doc('users/'+u.uid).update(d.k==='on'?{on:e.target.checked}:{['p.'+d.k]:e.target.checked}).catch(z=>say(ea(z.code),1))});
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-x]');if(!el)return;const x=el.dataset.x,val=i=>$('#'+i).value.trim();
 if(x==='lang'){lang=lang==='en'?'ur':'en';try{localStorage.setItem('lang',lang)}catch(z){}setLang();return draw()}
-if(x==='out'){tab=0;q='';return auth.signOut()}
+if(x==='out'){tab=0;q='';say('');if(store('rem')==='0')return auth.signOut();unlocked=false;reset();return draw()}
 try{
 if(x==='del'){if(me?.role!=='admin')return;const b=D.b.find(y=>y.id===+el.dataset.i);if(b.btr)return say('BTR والی بیٹری ڈیلیٹ نہیں ہو سکتی',1);
  if(!el.dataset.ok){el.dataset.ok=1;el.textContent='ڈیلیٹ کی تصدیق';return}
@@ -171,13 +186,16 @@ if(x==='cust'){const name=val('cn');if(!me.p.add&&me.role!=='admin')return say('
  if(!name||norm(name)===norm('Cash in Hand')||D.c.some(c=>norm(c.name)===norm(name)))return say(L('Name missing or already exists','نام خالی ہے یا پہلے سے موجود ہے'),1);
  D.c.push({name,mobile:val('cm'),address:val('ca')});save();acc=name;return draw()}
 const n=val('un').toLowerCase(),p=$('#pw').value;
+if(x==='login'||x==='owner'){const rem=$('#rem').checked,cur=auth.currentUser;store('rem',rem?'1':'0');store('user',rem?n:'');await auth.setPersistence(rem?'local':'none');
+ if(x==='login'&&cur&&p===SAVED&&mail(n)===cur.email){unlocked=true;return start(cur)}
+ if(p===SAVED)return say(L('Type the password','پاس ورڈ لکھیں'),1)}
 if(!/^[a-z0-9._-]{3,}$/.test(n)||p.length<6)return say(L('Username: 3+ English letters or numbers. Password: 6+','یوزر نیم: کم از کم 3 انگریزی حروف۔ پاس ورڈ: کم از کم 6'),1);
-if(x==='login')await auth.signInWithEmailAndPassword(mail(n),p);
-if(x==='owner'){let c;try{c=await auth.createUserWithEmailAndPassword(mail(n),p)}catch(z){c=await auth.signInWithEmailAndPassword(mail(n),p)}
+if(x==='login'){unlocked=true;await auth.signInWithEmailAndPassword(mail(n),p);start(auth.currentUser)}
+if(x==='owner'){unlocked=true;let c;try{c=await auth.createUserWithEmailAndPassword(mail(n),p)}catch(z){c=await auth.signInWithEmailAndPassword(mail(n),p)}
  const w=db.batch();w.set(db.doc('meta/owner'),{uid:c.user.uid});w.set(db.doc('users/'+c.user.uid),{n,role:'admin',on:true,p:{}});await w.commit()}
 if(x==='new'&&me?.role==='admin'){const a2=firebase.apps.find(a=>a.name==='new')||firebase.initializeApp(window.FB,'new');const c=await a2.auth().createUserWithEmailAndPassword(mail(n),p);
  await db.doc('users/'+c.user.uid).set({n,role:'employee',on:true,p:{add:true}});await a2.auth().signOut();say('محفوظ ہو گیا');draw()}
-}catch(z){say(ea(z.code||z.message),1)}});
+}catch(z){if(!me)unlocked=false;say(ea(z.code||z.message),1)}});
 let photo='';
 document.addEventListener('change',e=>{const t=e.target;if(t.id!=='photo'||!t.files[0])return;const im=new Image(),u=URL.createObjectURL(t.files[0]);
 im.onload=()=>{const k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.6);URL.revokeObjectURL(u);$('#prev').innerHTML=`<div class="c"><img alt="preview" src="${photo}"></div>`};im.src=u});
