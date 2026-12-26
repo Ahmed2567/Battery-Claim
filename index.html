@@ -33,7 +33,7 @@ input,select,button{min-height:44px;border-radius:10px}input[type=checkbox]{min-
 </style>
 </head>
 <body><main>
-<header><div><b>SHAH G TRADERS</b><small>Battery claims v8</small></div><select id="theme" aria-label="Theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><button id="lang" data-x="lang"></button><button id="out" data-x="out" hidden>لاگ آؤٹ</button></header><input id="who" type="hidden">
+<header><div><b>SHAH G TRADERS</b><small>Battery claims v9</small></div><select id="theme" aria-label="Theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><button id="lang" data-x="lang"></button><button id="pwbtn" data-x="pass" aria-label="Change password" hidden>🔑</button><button id="out" data-x="out" hidden>لاگ آؤٹ</button></header><input id="who" type="hidden">
 <nav id="nav"></nav><div id="msg" role="status"></div><div id="v"></div>
 </main>
 <script>addEventListener('error',e=>{const d=document.createElement('div');d.dir='ltr';d.style.cssText='background:#b3261e;color:#fff;padding:12px;overflow-wrap:anywhere';d.textContent='ERROR: '+(e.message?e.message+' (line '+e.lineno+')':'could not load '+(e.target.src||e.target.href));document.documentElement.appendChild(d)},true)</script>
@@ -92,7 +92,7 @@ ${bs.map(b=>`<label>${b.adj?'✓':`<input type="checkbox" class="adj${i}" value=
 ${p.length?`${dt('ad'+i,'ایڈجسٹمنٹ تاریخ',today())}${inp('ar'+i,'ریفرنس نمبر')}<button data-a="adj" data-i="${i}">منتخب بیٹریاں ایڈجسٹ کریں</button>`:''}</div>`}).reverse().join('')}],
 ['خلاصہ',()=>`<div class="g">${[['آج وصول',b=>b.rec===today()],['کل کلیم',()=>1],['معائنہ باقی',b=>b.st==='received'],['منظور',b=>b.st==='approved'],['ریجیکٹ',b=>b.st==='rejected'],['دکان میں موجود',b=>!b.ret&&!b.btr],['کمپنی کو جمع',b=>b.btr],['ایڈجسٹ',b=>b.adj],['کمپنی پینڈنگ',b=>b.btr&&!b.adj],['گاہک کو واپس',b=>b.ret]].map(([l,f])=>`<div>${l}<b>${D.b.filter(f).length}</b></div>`).join('')}</div>${me.role==='admin'?`<button class="p" data-e="xls">📗 ${L('Backup to Excel','ایکسل بیک اپ')}</button><button class="p" data-e="pdf">📕 ${L('Backup to PDF','پی ڈی ایف بیک اپ')}</button>`:''}`]];
 function codeBox(){return `<input class="code" dir="ltr" placeholder="بیٹری کوڈ" autocomplete="off">`}
-function draw(){photo='';$('#out').hidden=!me;if(!me)return gate();$('#nav').innerHTML=views.slice(0,me.role==='admin'?6:5).map((x,i)=>`<button data-tab="${i}" class="${i===tab?'on':''}">${x[0]}</button>`).join('');$('#v').innerHTML=views[tab][1]();okRepeat=''}
+function draw(){photo='';$('#out').hidden=$('#pwbtn').hidden=!me;if(!me)$('#pwbox')?.remove();if(!me)return gate();$('#nav').innerHTML=views.slice(0,me.role==='admin'?6:5).map((x,i)=>`<button data-tab="${i}" class="${i===tab?'on':''}">${x[0]}</button>`).join('');$('#v').innerHTML=views[tab][1]();okRepeat=''}
 const prior=code=>D.b.filter(b=>norm(b.code)===norm(code));
 
 document.addEventListener('input',e=>{const t=e.target;
@@ -178,6 +178,15 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-x]'
 if(x==='lang'){lang=lang==='en'?'ur':'en';try{localStorage.setItem('lang',lang)}catch(z){}setLang();return draw()}
 if(x==='out'){tab=0;q='';say('');if(store('rem')==='0')return auth.signOut();unlocked=false;reset();return draw()}
 try{
+if(x==='pass'){if($('#pwbox'))return;const f=(id,en,ur)=>`<input id="${id}" type="password" placeholder="${L(en,ur)}">`;
+ return $('main').insertAdjacentHTML('beforeend',`<div id="pwbox" style="position:fixed;inset:0;background:#0009;z-index:20;display:flex;align-items:center;padding:20px"><div class="c" style="width:100%"><b>${L('Change password','پاسورڈ تبدیل کریں')}</b>${f('p0','Current password','موجودہ پاسورڈ')}${f('p1','New password (min 6)','نیا پاسورڈ (کم از کم 6)')}${f('p2','New password again','نیا پاسورڈ دوبارہ')}<div id="pe" role="status"></div><button class="p" data-x="savepw">${L('Save','محفوظ کریں')}</button><button data-x="nopw">${L('Cancel','منسوخ')}</button></div></div>`)}
+if(x==='nopw')return $('#pwbox').remove();
+if(x==='savepw'){const a=$('#p0').value,b=$('#p1').value,note=t=>{$('#pe').textContent=t};
+ if(b.length<6)return note(L('New password needs 6 or more characters','نیا پاسورڈ کم از کم 6 حروف کا ہو'));
+ if(b!==$('#p2').value)return note(L('New passwords do not match','دونوں نئے پاسورڈ ایک جیسے نہیں'));
+ try{const u=auth.currentUser;await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,a));await u.updatePassword(b)}
+ catch(z){return note(L('Not changed. Check the current password and internet. ','تبدیل نہیں ہوا۔ موجودہ پاسورڈ اور انٹرنیٹ چیک کریں۔ ')+(z.code||''))}
+ $('#pwbox').remove();return say(L('Password changed','پاسورڈ تبدیل ہو گیا'))}
 if(x==='del'){if(me?.role!=='admin')return;const b=D.b.find(y=>y.id===+el.dataset.i);if(b.btr)return say('BTR والی بیٹری ڈیلیٹ نہیں ہو سکتی',1);
  if(!el.dataset.ok){el.dataset.ok=1;el.textContent='ڈیلیٹ کی تصدیق';return}
  const w=db.batch();w.set(db.doc('deleted/'+b.id),{...b,by:me.n,at:new Date().toISOString()});w.delete(db.doc('batteries/'+b.id));await w.commit();return}
