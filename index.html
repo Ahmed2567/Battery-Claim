@@ -18,7 +18,7 @@ button.p,nav .on{background:var(--a);border-color:var(--a);color:var(--bg)}
 .c{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0;overflow-wrap:anywhere}
 .w{border:2px solid var(--w)}label{display:block}label input[type=checkbox]{width:auto;margin-inline-end:8px}
 bdi{font-weight:700}
-body::before{content:"🔋 Battery Claims v6 👑";display:block;text-align:center;padding:16px;font-weight:800;font-size:20px;color:#ffe08a;background:linear-gradient(135deg,#0b1f4d,#3b1d72)}
+body::before{content:"🔋 Battery Claims v7 👑";display:block;text-align:center;padding:16px;font-weight:800;font-size:20px;color:#ffe08a;background:linear-gradient(135deg,#0b1f4d,#3b1d72)}
 button{font-weight:600;cursor:pointer}button.p,nav .on{background:linear-gradient(135deg,#f6c453,#d99a1e);border-color:#d99a1e;color:#1b1400}
 nav [data-tab]::before{display:block;font-size:22px}nav [data-tab="0"]::before{content:"➕"}nav [data-tab="1"]::before{content:"🔍"}nav [data-tab="2"]::before{content:"📦"}nav [data-tab="3"]::before{content:"📊"}nav [data-tab="4"]::before{content:"📒"}nav [data-tab="5"]::before{content:"👥"}
 .c{border-radius:14px;box-shadow:0 3px 10px #0002;border-inline-start:5px solid #d99a1e}.c img{max-width:100%;border-radius:8px}
@@ -51,7 +51,7 @@ if(n)w.commit().catch(e=>say(L('Server refused: ','سرور نے رد کیا: ')
 function say(t,bad){$('#msg').innerHTML=t?`<div class="c ${bad?'w':''}">${t}</div>`:'';if(t)scrollTo(0,0)}
 function log(b,text){b.h.push({at:new Date().toLocaleString('en-GB'),by:$('#who').value.trim(),text})}
 function expiry(d,m){const[y,mo,da]=d.split('-').map(Number);const last=new Date(Date.UTC(y,mo-1+m+1,0));last.setUTCDate(Math.min(da,last.getUTCDate()));return last.toISOString().slice(0,10)}
-const ST={received:'ہولڈ',approved:'منظور',rejected:'ریجیکٹ ریٹرن'};
+const ST={received:'ہولڈ',approved:'منظور',rejected:'ریجیکٹ'};
 const company=b=>b.adj?'ایڈجسٹ ہو گئی':b.btr?'کمپنی پینڈنگ':'BTR میں نہیں';
 const inp=(id,ph,type='text',extra='')=>`<input id="${id}" type="${type}" placeholder="${ph}" ${extra}>`;
 const dt=(id,label,val='')=>`<label>${label}<input id="${id}" type="date" value="${val}"></label>`;
@@ -182,7 +182,7 @@ let photo='';
 document.addEventListener('change',e=>{const t=e.target;if(t.id!=='photo'||!t.files[0])return;const im=new Image(),u=URL.createObjectURL(t.files[0]);
 im.onload=()=>{const k=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.6);URL.revokeObjectURL(u);$('#prev').innerHTML=`<div class="c"><img alt="preview" src="${photo}"></div>`};im.src=u});
 const HEAD=['Claim ID','Battery code','Customer','Company','Model','Claim type','Received','Sale date','Months','Expiry','Status','Reject reason','BTR','Adjusted on','Reference','Returned'];
-const row=b=>[b.id,b.code,b.cust,b.co,b.item,b.type,b.rec,b.sale,(b.h.length,(new Date(b.exp).getUTCFullYear()-new Date(b.sale).getUTCFullYear())*12+new Date(b.exp).getUTCMonth()-new Date(b.sale).getUTCMonth()),b.exp,({received:'Hold',rejected:'Reject Return'})[b.st]||b.st,b.why==null?'':tr(b.why),b.btr||'',b.adj?.date||'',b.adj?.ref||'',b.ret||''];
+const row=b=>[b.id,b.code,b.cust,b.co,b.item,b.type,b.rec,b.sale,(b.h.length,(new Date(b.exp).getUTCFullYear()-new Date(b.sale).getUTCFullYear())*12+new Date(b.exp).getUTCMonth()-new Date(b.sale).getUTCMonth()),b.exp,({received:'Hold',rejected:b.ret?'Reject Return':'Rejected'})[b.st]||b.st,b.why==null?'':tr(b.why),b.btr||'',b.adj?.date||'',b.adj?.ref||'',b.ret||''];
 let dl=null;window.claude?.use?.('downloads').then(x=>dl=x);
 async function give(filename,data){if(dl)return dl.save({filename,data});if(window.claude)throw 0;const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}
 const q2=v=>'"'+String(v).replace(/"/g,'""')+'"';
@@ -193,7 +193,7 @@ const COLS=['Group (Company)','Battery Type','Qty','Battery Code','Sale Date','W
 const dmy=d=>d?d.split('-').reverse().join('-'):'';
 const mo=b=>b.months??((+b.exp.slice(0,4)-+b.sale.slice(0,4))*12+(+b.exp.slice(5,7))-+b.sale.slice(5,7));
 const why=b=>b.st==='rejected'&&b.why?(DICT.find(d=>d[0]===b.why)?.[1]||b.why):'';
-const status=b=>({received:'Hold',approved:'Approved',rejected:'Reject Return'}[b.st])+(why(b)?' - '+why(b):'')+(b.adj?', Adjusted':b.btr?', At company':'')+(b.ret?' (Returned)':'');
+const status=b=>({received:'Hold',approved:'Approved',rejected:b.ret?'Reject Return':'Rejected'}[b.st])+(why(b)?' - '+why(b):'')+(b.adj?', Adjusted':b.btr?', At company':'')+(b.ret&&b.st!=='rejected'?', Returned':'');
 const cells=b=>[b.co,b.item,1,b.code,dmy(b.sale),mo(b),dmy(b.exp),status(b)];
 function groups(rows){const g=new Map();[...rows].sort((a,b)=>a.id-b.id).forEach(b=>{const k=b.claim||b.id;g.set(k,[...(g.get(k)||[]),b])});return[...g]}
 const by=b=>{const n=b.h[0]?.by||'',role=b.role||(me&&me.n===n?me.role:(D.u||[]).find(u=>u.n===n)?.role);return (role?(role==='admin'?'Admin':'User')+' - ':'')+n};
