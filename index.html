@@ -394,9 +394,11 @@ document.addEventListener('change',e=>{if(e.target.id!=='cust')return;const n=e.
 for(const id of ['person','phone']){const f=$('#'+id);f.style.display=shop?'none':'';if(shop)f.value=''}
 $('#shop').hidden=!shop;$('#shop').innerHTML=shop?`<b>${esc(n)}</b><br>${esc(c?.mobile||'')}<br>${esc(c?.address||'')}`:''});
 const accOf=()=>acc.startsWith('firm:')?{firm:acc.slice(5)}:acc;
-const mine=()=>D.b.filter(b=>acc.startsWith('firm:')?tOf(b)?.co===acc.slice(5):b.cust===acc);
+const isFirm=(b,n)=>!!(b.btr||b.adj)&&[tOf(b)?.co,b.co].some(c=>c&&norm(c)===norm(n));
+const firms=()=>[...new Map([...D.b.filter(b=>b.btr||b.adj).map(b=>b.co),...accounts()].filter(Boolean).map(n=>[norm(n),n])).values()].sort();
+const mine=()=>D.b.filter(b=>acc.startsWith('firm:')?isFirm(b,acc.slice(5)):b.cust===acc);
 views.push([L('Ledger','کھاتہ'),()=>`<details class="c"><summary><b>${L('New account','نیا کھاتہ')}</b></summary>${inp('cn',L('Shopkeeper name','دکاندار کا نام'))}${inp('cm',L('Mobile','موبائل'),'tel')}${inp('ca',L('Address','پتہ'))}<button data-x="cust">${L('Create account','کھاتہ بنائیں')}</button></details>
-<select id="acc" hidden>${['Cash in Hand',...D.c.map(c=>c.name)].map(n=>`<option value="${ea(n)}" ${n===acc?'selected':''}>${esc(n)}</option>`).join('')}<optgroup label="${L('Company accounts (BTR)','کمپنی اکاؤنٹ (BTR)')}">${accounts().map(n=>`<option value="firm:${ea(n)}" ${'firm:'+n===acc?'selected':''}>${esc(n)}</option>`).join('')}</optgroup></select>${pickBtn('acc',acc.startsWith('firm:')?acc.slice(5):acc)}
+<select id="acc" hidden>${['Cash in Hand',...D.c.map(c=>c.name)].map(n=>`<option value="${ea(n)}" ${n===acc?'selected':''}>${esc(n)}</option>`).join('')}<optgroup label="${L('Company accounts (BTR)','کمپنی اکاؤنٹ (BTR)')}">${firms().map(n=>`<option value="firm:${ea(n)}" ${'firm:'+n===acc?'selected':''}>${esc(n)}</option>`).join('')}</optgroup></select>${pickBtn('acc',acc.startsWith('firm:')?acc.slice(5):acc)}
 <button class="p" data-s="ledger">🔎 ${L('Apply filter','فلٹر لگائیں')}</button>`]);
 views.push(['صارفین',()=>{const us=(D.u||[]).filter(u=>!u.del);return `<div class="c"><b>${L('Total users','کل یوزر')}: ${us.length}</b><div>${L('Active','ایکٹو')}: ${us.filter(u=>u.on).length}</div></div><details class="c"><summary><b>➕ ${L('New user','نیا یوزر')}</b></summary>${creds()}<button class="p" data-x="new">${L('Create user','یوزر بنائیں')}</button></details>`+us.map(u=>`<div class="c"><b>${bd(u.n)}</b> — ${u.role==='admin'?'Admin':u.on?'🟢 '+L('Active','ایکٹو'):'🔴 '+L('Deactivated','بند')}${u.role==='admin'?'':Object.entries(PERM).map(([k,l])=>`<label><input type="checkbox" data-u="${D.u.indexOf(u)}" data-k="${k}" ${u.p[k]?'checked':''}>${l}</label>`).join('')+`<button data-us="on" data-id="${ea(u.uid)}">${u.on?L('Deactivate','بند کریں'):L('Activate','ایکٹو کریں')}</button><button data-us="del" data-id="${ea(u.uid)}">🗑 ${L('Delete user','یوزر ڈیلیٹ')}</button>`}</div>`).join('')}]);
 document.addEventListener('click',e=>{const el=e.target.closest('[data-us]');if(!el||me?.role!=='admin')return;const u=D.u.find(x=>x.uid===el.dataset.id);if(!u||u.role==='admin')return;const del=el.dataset.us==='del';if(del&&!sure(el))return;
@@ -408,7 +410,7 @@ const REPORTS=[['👤','Customer pending claims','کسٹمر پینڈنگ کلی
 const SENT=[['Sent','بھیجی گئیں',()=>true],['Pending','پینڈنگ',b=>!b.adj],['Adjusted','ایڈجسٹ',b=>!!b.adj]];
 const parts=()=>sel===5?PARTS:sel===6?SENT:null;
 const PARTS=[['Total received','کل وصول',()=>true],['Hold','ہولڈ',b=>b.st==='received'],['Waiting for officer','افسر کے انتظار میں',b=>b.st==='officer'],['Approved','اپروو',b=>b.st==='approved'],['Rejected','ریجیکٹ',b=>b.st==='rejected'],['Approved in shop','دکان میں (اپروو)',inShop],['Pending at company','کمپنی کے پاس پینڈنگ',atCo],['Added by company','کمپنی نے ایڈ کیے',b=>!!b.adj]];
-const picked=()=>D.b.filter(b=>REPORTS[sel][3](b)&&(!F.who||b.cust===F.who||b.person===F.who)&&(!F.q||low(b.cust+' '+(b.person||'')+' '+(b.phone||'')).includes(low(F.q)))&&(!F.acct||tOf(b)?.co===F.acct)&&(!F.co||b.co===F.co)&&(!F.item||b.item===F.item)&&(!F.code||norm(b.code).includes(norm(F.code)))&&(!F.from||b.rec>=F.from)&&(!F.to||b.rec<=F.to));
+const picked=()=>D.b.filter(b=>REPORTS[sel][3](b)&&(!F.who||b.cust===F.who||b.person===F.who)&&(!F.q||low(b.cust+' '+(b.person||'')+' '+(b.phone||'')).includes(low(F.q)))&&(!F.acct||isFirm(b,F.acct))&&(!F.co||b.co===F.co)&&(!F.item||b.item===F.item)&&(!F.code||norm(b.code).includes(norm(F.code)))&&(!F.from||b.rec>=F.from)&&(!F.to||b.rec<=F.to));
 const listed=()=>picked().filter((parts()||PARTS)[parts()?part:0][2]);
 const menu=()=>`<div class="g">${REPORTS.map((r,i)=>`<button data-s="${i}"><span style="font-size:32px">${r[0]}</span><br>${L(r[1],r[2])}<b>${D.b.filter(r[3]).length}</b></button>`).join('')}</div>`;
 const acc2=()=>[3,4,6].includes(sel)?{firm:F.acct||'All accounts'}:null;
@@ -416,14 +418,14 @@ function open2(html){$('#rep2')?.remove();$('main').insertAdjacentHTML('beforeen
 function results(){if(!$('#res2'))return;if(sel===7){$('#res2').innerHTML=picked().map(b=>`<div class="c"><b>${esc(b.code)}</b><br>${esc(b.co+' / '+b.item)}<br>${esc(b.cust)}<br><span class="${expired(b.exp)?'exr':''}">${L('Expiry','ختم')} ${dmy(b.exp)}</span>${b.btr?'<br>'+esc(tOf(b)?.co||'')+' — BTR '+esc(b.btr):''}</div>${track(b)}<div class="c">${b.h.map(h=>`<div>${esc(h.at+' — '+h.by)}: ${ea(h.text||'')}</div>`).join('')}</div>`).join('')||L('No claims found','کوئی کلیم نہیں ملا');return}const all=picked(),rows=listed(),cos={};rows.forEach(b=>cos[b.co]=(cos[b.co]||0)+1);
 $('#res2').innerHTML=(parts()?`<div class="g">${parts().map((p,i)=>`<button data-part="${i}" class="${i===part?'p':''}">${L(p[0],p[1])}<b>${all.filter(p[2]).length}</b></button>`).join('')}</div>`:'')+`<div class="c"><b>${L('Claims','کلیم')}: ${rows.length}</b>${Object.entries(cos).map(([c,n])=>'<div>'+esc(c)+': <b>'+n+'</b></div>').join('')}</div>`+(rows.length?`<button class="p" data-s="pdf">📕 PDF</button>${sheet(rows,acc2())}`:`<div class="c">${L('No claims found','کوئی کلیم نہیں ملا')}</div>`)}
 function report(){$('#report')?.remove();const r=REPORTS[sel],pick=(k,label,vals)=>`<label>${label}<select data-f="${k}"><option value="">${L('All','سب')}</option>${[...new Set(vals)].sort().map(v=>`<option value="${ea(v)}">${esc(v)}</option>`).join('')}</select></label>`,date=(k,label)=>`<label>${label}<input type="date" data-f="${k}"></label>`,text=(k,label)=>`<input data-f="${k}" placeholder="${label}" autocomplete="off">`;
-$('main').insertAdjacentHTML('beforeend',`<div id="report" style="position:fixed;inset:0;z-index:15;overflow:auto;background:var(--bg);padding:12px;padding-top:calc(12px + env(safe-area-inset-top,0px))"><button data-s="back">⬅ ${L('Back','واپس')}</button>${reloadBtn()}<div class="c"><b>${r[0]} ${L(r[1],r[2])}</b>${sel===7?text('code',L('Battery code','بیٹری کوڈ')):`${sel===6?pick('acct',L('Company account','کمپنی اکاؤنٹ'),accounts()):''}<label>${L('Shopkeeper / customer','دکاندار / گاہک')}<select id="fwho" data-f="who" hidden><option value="">${L('All','سب')}</option>${[...new Set([...D.c.map(c=>c.name),...D.b.flatMap(b=>[b.cust,b.person])].filter(Boolean))].sort().map(v=>`<option value="${ea(v)}">${esc(v)}</option>`).join('')}</select>${pickBtn('fwho',L('All','سب'))}</label><div class="two">${date('from',L('From date','تاریخ سے'))}${date('to',L('To date','تاریخ تک'))}</div>${pick('co',L('Company','کمپنی'),D.b.map(b=>b.co))}${pick('item',L('Item','آئٹم'),D.b.map(b=>b.item))}${text('code',L('Battery code','بیٹری کوڈ'))}`}<button class="p" data-s="apply">🔎 ${L('Apply filter','فلٹر لگائیں')}</button><button data-s="clear">${L('Clear filters','فلٹر صاف کریں')}</button></div></div>`)}
+$('main').insertAdjacentHTML('beforeend',`<div id="report" style="position:fixed;inset:0;z-index:15;overflow:auto;background:var(--bg);padding:12px;padding-top:calc(12px + env(safe-area-inset-top,0px))"><button data-s="back">⬅ ${L('Back','واپس')}</button>${reloadBtn()}<div class="c"><b>${r[0]} ${L(r[1],r[2])}</b>${sel===7?text('code',L('Battery code','بیٹری کوڈ')):`${sel===6?pick('acct',L('Company account','کمپنی اکاؤنٹ'),firms()):''}<label>${L('Shopkeeper / customer','دکاندار / گاہک')}<select id="fwho" data-f="who" hidden><option value="">${L('All','سب')}</option>${[...new Set([...D.c.map(c=>c.name),...D.b.flatMap(b=>[b.cust,b.person])].filter(Boolean))].sort().map(v=>`<option value="${ea(v)}">${esc(v)}</option>`).join('')}</select>${pickBtn('fwho',L('All','سب'))}</label><div class="two">${date('from',L('From date','تاریخ سے'))}${date('to',L('To date','تاریخ تک'))}</div>${pick('co',L('Company','کمپنی'),D.b.map(b=>b.co))}${pick('item',L('Item','آئٹم'),D.b.map(b=>b.item))}${text('code',L('Battery code','بیٹری کوڈ'))}`}<button class="p" data-s="apply">🔎 ${L('Apply filter','فلٹر لگائیں')}</button><button data-s="clear">${L('Clear filters','فلٹر صاف کریں')}</button></div></div>`)}
 document.addEventListener('input',e=>{const k=e.target.dataset.f;if(!k)return;F[k]=e.target.value});
 document.addEventListener('click',async e=>{const p=e.target.closest('[data-part]');if(p){part=+p.dataset.part;return results()}
 const el=e.target.closest('[data-s]');if(!el)return;const x=el.dataset.s;
 if(x==='back')return $('#report').remove();
 if(x==='back2')return $('#rep2').remove();
 if(x==='apply'){open2('<div id="res2"></div>');return results()}
-if(x==='ledger'){const rows=mine();return open2(`<div class="c"><b>${L('Total','کل')}: ${rows.length}</b>${acc.startsWith('firm:')?'<div>'+L('Pending','پینڈنگ')+': '+rows.filter(b=>!b.adj).length+' | '+L('Approved / Settled','اپروو / سیٹلمنٹ')+': '+rows.filter(b=>b.adj).length+'</div>':''}</div><button class="p" data-x="ledger">📕 PDF</button>${sheet(rows,accOf())}`)}
+if(x==='ledger'){if(!acc.startsWith('firm:')&&!mine().length&&D.b.some(b=>isFirm(b,acc)))acc='firm:'+acc;const rows=mine();return open2(`<div class="c"><b>${L('Total','کل')}: ${rows.length}</b>${acc.startsWith('firm:')?'<div>'+L('Pending','پینڈنگ')+': '+rows.filter(b=>!b.adj).length+' | '+L('Approved / Settled','اپروو / سیٹلمنٹ')+': '+rows.filter(b=>b.adj).length+'</div>':''}</div><button class="p" data-x="ledger">📕 PDF</button>${sheet(rows,accOf())}`)}
 if(x==='pdf'){try{await give('report-'+today()+'.pdf',pdf(listed(),acc2(),(REPORTS[sel][1]+(parts()?' - '+parts()[part][0]:'')).toUpperCase()+(F.from||F.to?' ('+(dmy(F.from)||'start')+' to '+(dmy(F.to)||'today')+')':'')))}catch(z){say(L('File was not saved','فائل محفوظ نہیں ہوئی'),1)}return}
 for(const k in F)F[k]='';if(x!=='clear'){sel=+x;part=0}report()});
 const sure=el=>{if(el.dataset.ok)return true;el.dataset.ok=1;el.textContent=L('Tap again to confirm','تصدیق کے لیے دوبارہ دبائیں');return false};
@@ -526,6 +528,42 @@ if(x==='open')return $('main').insertAdjacentHTML('beforeend',`<div id="rrb" sty
 if(x==='save'){const list=[...new Set($('#rrtext').value.split('\n').map(s=>s.trim()).filter(Boolean))];if(!list.length)return;D.rr=list;db.collection('customers').doc('rreasons').set({reasons:list}).catch(z=>say(ea(z.code),1));say(L('Saved','محفوظ ہو گیا'))}
 $('#rrb').remove()});
 let ready=null;
+// Complete report: every battery with its stages and full history
+async function fullPdf(el){if(el.disabled)return;el.disabled=true;const label=el.textContent;try{
+let gone=[],goneOk=true;try{gone=(await db.collection('deleted').get()).docs.map(d=>d.data())}catch(e){goneOk=false}
+const d=new jspdf.jsPDF({orientation:'l',compress:true}),c=document.createElement('canvas');c.width=1754;c.height=1240;const g=c.getContext('2d');let y,pages=0;PG=[];
+const blank=()=>{g.fillStyle='#fff';g.fillRect(0,0,1754,1240);g.fillStyle='#0b1d4a';g.font='bold 30px sans-serif';g.fillText(SHOP+' — COMPLETE RECORD',60,50);g.fillText('Page '+(pages+1),1560,50);g.fillRect(60,66,1634,4);y=110};
+const flush=async()=>{if(pages++)d.addPage();const u=c.toDataURL('image/jpeg',.7);if(PG.length<20)PG.push(u);d.addImage(u,'JPEG',0,0,297,210);if(!(pages%5)){el.textContent='PDF… '+pages;await new Promise(r=>setTimeout(r))}};
+const room=async h=>{if(y+h>1200){await flush();blank();return true}return false};
+const wrap=(t,w)=>{const out=[''];for(const word of String(t).split(' ')){let i=out.length-1;const n=out[i]?out[i]+' '+word:word;if(g.measureText(n).width<=w){out[i]=n;continue}if(out[i])out.push('');i=out.length-1;for(const ch of word){if(out[i]&&g.measureText(out[i]+ch).width>w){out.push('');i++}out[i]+=ch}}return out};
+const put=async(t,o={})=>{const size=o.size||25,font=()=>{g.font=(o.bold?'bold ':'')+size+'px sans-serif'};font();for(const l of wrap(t,1600)){await room(size+10);font();if(o.bg){g.fillStyle=o.bg;g.fillRect(60,y-size,1634,size+12)}g.fillStyle=o.color||'#000';g.fillText(l,70,y);y+=size+10}};
+const heading=async t=>{await room(160);y+=16;await put(t,{size:36,bold:1,bg:'#f6c453'});y+=8};
+const all=[...D.b].sort((a,b)=>String(a.rec).localeCompare(String(b.rec))||a.id-b.id);
+const pos=b=>b.ret?'Returned to customer':b.adj?'Settled by company':b.btr?'PENDING at company':b.st==='rejected'?'PENDING in shop (rejected, not returned)':'PENDING in shop';
+const from=b=>b.cust==='Cash in Hand'?'Cash in Hand — '+(b.person||'-')+(b.phone?', '+b.phone:''):b.cust;
+const count=f=>all.filter(f).length;
+blank();await heading('SUMMARY (made on '+dmy(today())+')');
+for(const[k,v]of[['First entry',dmy(all[0]?.rec)||'-'],['Last entry',dmy(all.at(-1)?.rec)||'-'],['Total batteries entered',all.length],['Pending in shop',count(b=>pos(b).startsWith('PENDING in shop'))],['Pending at company',count(b=>pos(b)==='PENDING at company')],['Settled by company',count(b=>!!b.adj)],['Returned to customer',count(b=>!!b.ret)],['Total BTRs',D.t.length],['Deleted records',goneOk?gone.length:'could not be read']])await put(k+': '+v,{size:30});
+await heading('PENDING BATTERIES');
+const pend=all.filter(b=>pos(b).startsWith('PENDING'));
+for(const b of pend)await put(dmy(b.rec)+'  |  Claim '+(b.claim||b.id)+'  |  '+b.code+'  |  '+b.co+' / '+b.item+'  |  '+from(b)+'  |  '+pos(b));
+if(!pend.length)await put('None');
+const one=async(b,i,extra)=>{const t=tOf(b),h=b.h||[];await room(330);
+await put((i+1)+'.  Claim '+(b.claim||b.id)+'   Code: '+b.code+'   '+b.co+' / '+b.item+(extra||''),{size:29,bold:1,bg:'#dce7fb'});
+await put('1) Received: '+dmy(b.rec)+'  from  '+from(b)+'  |  Entry by: '+(h[0]?.by||'-'));
+await put('Claim type: '+(b.type||'-')+'  |  Sale date: '+(dmy(b.sale)||'-')+'  |  Warranty: '+mo(b)+' months  |  Expiry: '+(dmy(b.exp)||'-'));
+await put('2) Shop status: '+status(b));
+await put('3) Sent to company: '+(b.btr?(t?.co||b.co)+'  |  BTR '+b.btr+'  |  Date: '+(dmy(t?.date)||'-'):'Not sent'));
+await put('4) Settlement: '+(b.adj?dmy(b.adj.date)+'  |  Ref: '+(b.adj.ref||'-'):'Not settled'));
+await put('5) Returned to customer: '+(b.ret?dmy(b.ret):'No'));
+await put('Position now: '+pos(b),{bold:1,color:pos(b).startsWith('PENDING')?'#c00000':'#0a6b2a'});
+await put('Full history:',{bold:1,size:22});
+for(const x of h)await put('• '+x.at+'  —  '+(x.by||'-')+'  —  '+x.text,{size:22});y+=18};
+await heading('EVERY BATTERY, DATE WISE');let i=0;for(const b of all)await one(b,i++);
+await heading('BTR LIST');for(const t of[...D.t].sort((a,b)=>String(a.date).localeCompare(String(b.date)))){await put(dmy(t.date)+'  |  BTR '+t.no+'  |  '+t.co+'  |  Batteries: '+t.ids.length,{bold:1});await put('Codes: '+t.ids.map(id=>{const b=D.b.find(x=>x.id===id);return b?b.code+(b.adj?' (settled)':' (pending)'):'ID '+id+' (deleted)'}).join(', '))}
+await heading('ACCOUNTS');for(const a of D.c)await put('Shopkeeper: '+a.name+'  |  Phone: '+(a.mobile||'-')+'  |  Address: '+(a.address||'-'));for(const n of accounts())await put('Company account: '+n);
+if(gone.length){await heading('DELETED RECORDS');i=0;for(const b of gone)await one(b,i++,'   (deleted '+String(b.at||'').slice(0,10)+' by '+(b.by||'-')+')')}
+await flush();await give('complete-record-'+today()+'.pdf',d.output('blob'))}finally{el.disabled=false;el.textContent=label}}
 function panel(){$('#bkp')?.remove();const b=(k,en,ur,x='')=>`<button data-bk="${k}" ${x}>${L(en,ur)}</button>`;
 $('main').insertAdjacentHTML('beforeend',`<div id="bkp" style="position:fixed;inset:0;z-index:16;overflow:auto;background:var(--bg);padding:12px">${b('close','← Back','← واپس')}
 <div class="c"><b>${L('Daily backup','روزانہ بیک اپ')}</b>${b('save','💾 1. Restore file','💾 1۔ ری سٹور فائل','class="p"')}${b('share','☁️ Send to Google Drive','☁️ Google Drive پر بھیجیں','id="bkshare" class="p"'+(ready?'':' hidden'))}${b('xlsx','📗 2. Excel file, all records','📗 2۔ ایکسل فائل، تمام ریکارڈ','class="p"')}<button class="p" data-e="pdf">📕 ${L('3. PDF file, all records','3۔ PDF فائل، تمام ریکارڈ')}</button></div>
@@ -609,7 +647,7 @@ function askPdf(rows,account,title){const o=document.createElement('div');o.styl
 o.innerHTML=`<div class="c" style="width:100%"><b>${L('Saved. Do you want a PDF for printing?','محفوظ ہو گیا۔ کیا پرنٹ کے لیے PDF چاہیے؟')}</b><button class="p">${L('Yes, make PDF','جی ہاں، PDF بنائیں')}</button><button>${L('No','نہیں')}</button></div>`;document.body.appendChild(o);
 const[y,n]=o.querySelectorAll('button');n.onclick=()=>o.remove();y.onclick=async()=>{try{await give('claim-'+(rows[0].claim||rows[0].id)+'.pdf',pdf(rows,account,title||(account===null?'CLAIM REPORT':'CLAIM INVOICE')));o.remove()}catch(e){o.remove();say(L('File was not saved','فائل محفوظ نہیں ہوئی'),1)}}}
 document.addEventListener('click',async e=>{const el=e.target.closest('[data-e]');if(!el||me?.role!=='admin')return;
-try{const x=el.dataset.e==='xls';await give('battery-claims-'+today()+(x?'.csv':'.pdf'),x?csv():pdf(D.b,null,'CLAIM REPORT - ALL CLAIMS'))}catch(z){say(L('File was not saved','فائل محفوظ نہیں ہوئی'),1)}});
+try{const x=el.dataset.e==='xls';if(!x)return await fullPdf(el);await give('battery-claims-'+today()+(x?'.csv':'.pdf'),x?csv():pdf(D.b,null,'CLAIM REPORT - ALL CLAIMS'))}catch(z){say(L('File was not saved','فائل محفوظ نہیں ہوئی'),1)}});
 setLang();
 if('serviceWorker' in navigator&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js');
 draw();
