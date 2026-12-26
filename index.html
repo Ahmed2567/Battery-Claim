@@ -21,7 +21,7 @@ bdi{font-weight:700}
 button{font-weight:600;cursor:pointer}button.p,nav .on{background:linear-gradient(135deg,#f6c453,#d99a1e);border-color:#d99a1e;color:#1b1400}
 nav [data-tab]::before{display:block;font-size:22px}nav [data-tab="0"]::before{content:"➕"}nav [data-tab="1"]::before{content:"🔍"}nav [data-tab="2"]::before{content:"📦"}nav [data-tab="3"]::before{content:"📊"}nav [data-tab="4"]::before{content:"📒"}nav [data-tab="5"]::before{content:"👥"}
 .c{border-radius:14px;box-shadow:0 3px 10px #0002;border-inline-start:5px solid #d99a1e}.c img{max-width:100%;border-radius:8px}
-.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g div{padding:12px;border-radius:14px;color:#fff;text-align:center;background:#1d4ed8}.g div:nth-child(4n+2){background:#6d28d9}.g div:nth-child(4n+3){background:#0f766e}.g div:nth-child(4n){background:#b45309}.g b{display:block;font-size:26px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g button{margin:0;border:3px solid transparent;padding:12px;border-radius:14px;color:#fff;text-align:center;background:#1d4ed8}.g button:nth-child(4n+2){background:#6d28d9}.g button:nth-child(4n+3){background:#0f766e}.g button:nth-child(4n){background:#b45309}.g b{display:block;font-size:26px}.g button.sel{border-color:#e3a82b}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two input{min-width:0}
 .shop{text-align:center;font-size:34px;font-weight:900;border-bottom:3px solid;margin-bottom:8px}.shop small{font-size:16px}.eh{margin:18px 0 6px}.eh b{display:block;font-size:22px;font-weight:900}th{font-weight:800}.x{overflow-x:auto}table{border-collapse:collapse;white-space:nowrap;font-size:14px}th,td{border:1px solid var(--line);padding:4px 8px}
 header{display:flex;align-items:center;gap:8px;margin:-12px -12px 12px;padding:12px;background:#0f2550;color:#fff;border-bottom:4px solid #e3a82b}
 header div{flex:1;line-height:1.3}header b{display:block;font-size:18px}header small{opacity:.8}header button,header select{width:auto;margin:0;padding:6px 8px;font-size:13px;background:#ffffff1a;color:#fff;border-color:#ffffff40}header option{color:#000;background:#fff}
@@ -33,7 +33,7 @@ input,select,button{min-height:44px;border-radius:10px}input[type=checkbox]{min-
 </style>
 </head>
 <body><main>
-<header><div><b>SHAH G TRADERS</b><small>Battery claims v9</small></div><select id="theme" aria-label="Theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><button id="lang" data-x="lang"></button><button id="pwbtn" data-x="pass" aria-label="Change password" hidden>🔑</button><button id="out" data-x="out" hidden>لاگ آؤٹ</button></header><input id="who" type="hidden">
+<header><div><b>SHAH G TRADERS</b><small>Battery claims v10</small></div><select id="theme" aria-label="Theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><button id="lang" data-x="lang"></button><button id="pwbtn" data-x="pass" aria-label="Change password" hidden>🔑</button><button id="out" data-x="out" hidden>لاگ آؤٹ</button></header><input id="who" type="hidden">
 <nav id="nav"></nav><div id="msg" role="status"></div><div id="v"></div>
 </main>
 <script>addEventListener('error',e=>{const d=document.createElement('div');d.dir='ltr';d.style.cssText='background:#b3261e;color:#fff;padding:12px;overflow-wrap:anywhere';d.textContent='ERROR: '+(e.message?e.message+' (line '+e.lineno+')':'could not load '+(e.target.src||e.target.href));document.documentElement.appendChild(d)},true)</script>
@@ -90,7 +90,8 @@ D.t.map((t,i)=>{const bs=D.b.filter(b=>t.ids.includes(b.id)),p=bs.filter(b=>!b.a
 return `<div class="c">${bd(t.no)} — ${esc(t.co)} — ${t.date}<br>کل ${bs.length} · ایڈجسٹ ${bs.length-p.length} · باقی ${p.length} · <b>${!p.length?'مکمل':p.length<bs.length?'جزوی':'پینڈنگ'}</b>
 ${bs.map(b=>`<label>${b.adj?'✓':`<input type="checkbox" class="adj${i}" value="${b.id}">`} ${bd(b.code)} ${b.adj?`${b.adj.date} ${esc(b.adj.ref)}`:'(باقی)'}</label>`).join('')}
 ${p.length?`${dt('ad'+i,'ایڈجسٹمنٹ تاریخ',today())}${inp('ar'+i,'ریفرنس نمبر')}<button data-a="adj" data-i="${i}">منتخب بیٹریاں ایڈجسٹ کریں</button>`:''}</div>`}).reverse().join('')}],
-['خلاصہ',()=>`<div class="g">${[['آج وصول',b=>b.rec===today()],['کل کلیم',()=>1],['معائنہ باقی',b=>b.st==='received'],['منظور',b=>b.st==='approved'],['ریجیکٹ',b=>b.st==='rejected'],['دکان میں موجود',b=>!b.ret&&!b.btr],['کمپنی کو جمع',b=>b.btr],['ایڈجسٹ',b=>b.adj],['کمپنی پینڈنگ',b=>b.btr&&!b.adj],['گاہک کو واپس',b=>b.ret]].map(([l,f])=>`<div>${l}<b>${D.b.filter(f).length}</b></div>`).join('')}</div>${me.role==='admin'?`<button class="p" data-e="xls">📗 ${L('Backup to Excel','ایکسل بیک اپ')}</button><button class="p" data-e="pdf">📕 ${L('Backup to PDF','پی ڈی ایف بیک اپ')}</button>`:''}`]];
+['خلاصہ',()=>filters()+`<div id="sum">${summary()}</div>${me.role==='admin'?`<button class="p" data-e="xls">📗 ${L('Backup to Excel','ایکسل بیک اپ')}</button><button class="p" data-e="pdf">📕 ${L('Backup to PDF','پی ڈی ایف بیک اپ')}</button>`:''}`]];
+
 function codeBox(){return `<input class="code" dir="ltr" placeholder="بیٹری کوڈ" autocomplete="off">`}
 function draw(){photo='';$('#out').hidden=$('#pwbtn').hidden=!me;if(!me)$('#pwbox')?.remove();if(!me)return gate();$('#nav').innerHTML=views.slice(0,me.role==='admin'?6:5).map((x,i)=>`<button data-tab="${i}" class="${i===tab?'on':''}">${x[0]}</button>`).join('');$('#v').innerHTML=views[tab][1]();okRepeat=''}
 const prior=code=>D.b.filter(b=>norm(b.code)===norm(code));
@@ -164,7 +165,21 @@ views.push([L('Ledger','کھاتہ'),()=>`<details class="c"><summary><b>${L('Ne
 <select id="acc">${['Cash in Hand',...D.c.map(c=>c.name)].map(n=>`<option value="${ea(n)}" ${n===acc?'selected':''}>${esc(n)}</option>`).join('')}</select>
 <div class="c">${L('Total','کل')}: ${mine().length} · ${L('In shop','دکان میں')}: ${mine().filter(b=>!b.ret&&!b.btr).length} · ${L('Company pending','کمپنی پینڈنگ')}: ${mine().filter(b=>b.btr&&!b.adj).length}</div><button class="p" data-x="ledger">📕 ${L('Ledger PDF','لیجر PDF')}</button>${sheet(mine(),acc)}`]);
 views.push(['صارفین',()=>`<div class="c"><b>نیا ملازم</b>${creds()}<button class="p" data-x="new">نیا ملازم</button></div>`+D.u.map((u,i)=>u.role==='admin'?'':`<div class="c">${bd(u.n)}${Object.entries({...PERM,on:'فعال'}).map(([k,l])=>`<label><input type="checkbox" data-u="${i}" data-k="${k}" ${(k==='on'?u.on:u.p[k])?'checked':''}>${l}</label>`).join('')}</div>`).join('')]);
-function refresh(){if(!me)return;if(tab===1&&$('#res')){$('#res').innerHTML=found();return}
+const F={acct:'',co:'',item:'',code:'',from:'',to:''};let sel=-1;
+const STATS=[['آج وصول',b=>b.rec===today()],['کل کلیم',()=>1],['معائنہ باقی',b=>b.st==='received'],['منظور',b=>b.st==='approved'],['ریجیکٹ',b=>b.st==='rejected'],['دکان میں موجود',b=>!b.ret&&!b.btr],['کمپنی کو جمع',b=>b.btr],['ایڈجسٹ',b=>b.adj],['کمپنی پینڈنگ',b=>b.btr&&!b.adj],['گاہک کو واپس',b=>b.ret]];
+const picked=()=>D.b.filter(b=>(!F.acct||b.cust===F.acct)&&(!F.co||b.co===F.co)&&(!F.item||b.item===F.item)&&(!F.code||norm(b.code).includes(norm(F.code)))&&(!F.from||b.rec>=F.from)&&(!F.to||b.rec<=F.to));
+function filters(){const pick=(k,label,vals)=>`<label>${label}<select data-f="${k}"><option value="">${L('All','سب')}</option>${[...new Set([...vals,F[k]].filter(Boolean))].map(v=>`<option value="${ea(v)}" ${F[k]===v?'selected':''}>${esc(v)}</option>`).join('')}</select></label>`;
+const date=(k,label)=>`<label>${label}<input type="date" data-f="${k}" value="${F[k]}"></label>`;
+return `<div class="c">${pick('acct',L('Shopkeeper / party','دکاندار / پارٹی'),['Cash in Hand',...D.c.map(c=>c.name)])}<div class="two">${date('from',L('From date','تاریخ سے'))}${date('to',L('To date','تاریخ تک'))}</div>${pick('co',L('Company','کمپنی'),D.b.map(b=>b.co))}${pick('item',L('Battery type','بیٹری ٹائپ'),D.b.map(b=>b.item))}<label>${L('Battery code','بیٹری کوڈ')}<input data-f="code" dir="ltr" value="${ea(F.code)}" autocomplete="off"></label><button data-s="clear">${L('Clear filters','فلٹر صاف کریں')}</button></div>`}
+function summary(){const all=picked(),rows=sel<0?[]:all.filter(STATS[sel][1]);
+return `<div class="g">${STATS.map(([l,f],i)=>`<button data-s="${i}" class="${i===sel?'sel':''}">${l}<b>${all.filter(f).length}</b></button>`).join('')}</div>`+(sel<0?`<div class="c">${L('Tap a box to see its details','تفصیل دیکھنے کے لیے خانے پر دبائیں')}</div>`:rows.length?`<button class="p" data-s="pdf">📕 ${L('PDF of this list','اس لسٹ کی PDF')}</button>${sheet(rows,F.acct||null)}`:`<div class="c">${L('No claims found','کوئی کلیم نہیں ملا')}</div>`)}
+const redo=()=>{$('#sum').innerHTML=summary()};
+document.addEventListener('input',e=>{const k=e.target.dataset.f;if(!k)return;F[k]=e.target.value;if(sel<0)sel=1;redo()});
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-s]');if(!el)return;const x=el.dataset.s;
+if(x==='clear'){for(const k in F)F[k]='';sel=-1;return draw()}
+if(x==='pdf'){try{await give('summary-'+today()+'.pdf',pdf(picked().filter(STATS[sel][1]),F.acct||null))}catch(z){say(L('File was not saved','فائل محفوظ نہیں ہوئی'),1)}return}
+sel=sel===+x?-1:+x;redo()});
+function refresh(){if(!me)return;if(tab===3&&$('#sum'))return redo();if(tab===1&&$('#res')){$('#res').innerHTML=found();return}
 if(![...$('#v').querySelectorAll('input:not([type=date]):not([data-k])')].some(i=>i.type==='checkbox'?i.checked:i.value))draw()}
 function watch(){const on=(col,k)=>subs.push(db.collection(col).onSnapshot(q=>{D[k]=q.docs.map(d=>{const x=d.data();if(k==='u')x.uid=d.id;else last[d.ref.path]=JSON.stringify(x);return x});if(k==='b')D.b.sort((a,b)=>a.id-b.id);refresh()},e=>say(ea(e.code),1)));
 on('batteries','b');on('btrs','t');on('customers','c');if(me.role==='admin')on('users','u')}
