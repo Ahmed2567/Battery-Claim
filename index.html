@@ -872,7 +872,7 @@ try{const x=el.dataset.e==='xls';if(!x)return await fullPdf(el);await give('batt
 setLang();
 if('serviceWorker' in navigator&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>g.update()).catch(()=>{});
 // login screen: load a newer version as soon as the server has one
-const VER='1.5.0',verNum=v=>String(v||0).split('.').reduce((t,x)=>t*1000+ +x,0),newer=async()=>{if(me)return;try{const t=await(await fetch('index.html?u='+Date.now(),{cache:'no-store'})).text(),n=(t.match(/Battery claims v(\d+\.\d+\.\d+)/)||[])[1];if(verNum(n)>verNum(VER)&&!me&&!location.search.includes('v='+n))location.replace('./?v='+n)}catch(e){}};
+const VER='1.6.0',verNum=v=>String(v||0).split('.').reduce((t,x)=>t*1000+ +x,0),newer=async()=>{if(me)return;try{const t=await(await fetch('index.html?u='+Date.now(),{cache:'no-store'})).text(),n=(t.match(/Battery claims v(\d+\.\d+\.\d+)/)||[])[1];if(verNum(n)>verNum(VER)&&!me&&!location.search.includes('v='+n))location.replace('./?v='+n)}catch(e){}};
 document.addEventListener('click',e=>{if(e.target.closest('[data-upd]'))location.replace('./?r='+Date.now())});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)newer()});newer();
 // no login flash while a remembered session is opening
@@ -1110,7 +1110,7 @@ flush();return d.output('blob')}
 <script>
 function foot(c){const g=c.getContext('2d');g.save();g.textAlign='center';g.fillStyle='#0b1d4a';g.font='bold 22px sans-serif';g.direction='ltr';g.fillText('Powered By A-SOFT 0300-2567689',c.width/2,c.height-12);g.restore();return c}
 const gKey=b=>[invKey(b),b.st,!!b.ret,!!b.btr,!!b.adj].join('|');
-function cardGroups(hits,max=50){hits=[...hits].sort(byNo);const keys=[...new Set(hits.map(gKey))].slice(0,max),map=new Map(keys.map(k=>[k,[]]));D.b.forEach(b=>map.get(gKey(b))?.push(b));
+function cardGroups(hits,max=50,only){hits=[...hits].sort(byNo);const keys=[...new Set(hits.map(gKey))].slice(0,max),map=new Map(keys.map(k=>[k,[]]));D.b.forEach(b=>(!only||only(b))&&map.get(gKey(b))?.push(b));
 return keys.map(k=>{const list=map.get(k),f=list[0];if(list.length<2)return card(f);
 const adm=b=>me.role!=='admin'?'':lastStep(b)?`<button data-u1="${b.id}">↩ ${lastStep(b)}</button>`:`<button data-x="del" data-i="${b.id}">${L('Delete claim','کلیم ڈیلیٹ')}</button>`;
 const dl=b=>b.st==='approved'&&!b.dlv?`<button data-a="dlv" data-i="${b.id}">🔋 ${L('New battery delivered','نئی بیٹری دے دی')} — ${esc(b.code)}</button>`:'';
@@ -1135,9 +1135,9 @@ if(save()){draw();say(L('Saved','محفوظ ہو گیا'))}}},true);
 {let pq='';
 const pendHit=b=>{const t=low(pq.trim());return !t||[b.cust,b.person,b.phone,b.code,b.claim].some(v=>low(String(v||'')).includes(t))||!!norm(t)&&norm(b.code).includes(norm(t))},
 pendList=()=>D.b.filter(REPORTS[sel][3]).filter(pendHit).reverse(),
-pendDraw=()=>{const el=$('#prec');if(!el||!me)return;const l=pendList();el.innerHTML=`<div class="c"><b>${L(REPORTS[sel][1],REPORTS[sel][2])}: ${l.length}</b></div>`+(l.length?cardGroups(l,Infinity):`<div class="c">${L('No claims found','کوئی کلیم نہیں ملا')}</div>`)};
+pendDraw=()=>{const el=$('#prec');if(!el||!me)return;const l=pendList();el.innerHTML=`<div class="c"><b>${L(REPORTS[sel][1],REPORTS[sel][2])}: ${l.length}</b></div>`+(l.length?cardGroups(l,Infinity,REPORTS[sel][3]):`<div class="c">${L('No claims found','کوئی کلیم نہیں ملا')}</div>`)};
 const report0=report,draw0=draw,refresh0=refresh,results0=results;
-report=()=>{report0();if(sel>1&&sel<8)return;$('#report [data-rl]').insertAdjacentHTML('afterend',`<div class="two"><button type="button" class="p" data-pfil>🔎 ${L('Filter','فلٹر')}</button><button type="button" data-prec>📋 ${L('Records','ریکارڈ')}</button></div>`);$('#report').classList.add('choose')};
+report=()=>{report0();if(sel===6||sel===7)return;$('#report [data-rl]').insertAdjacentHTML('afterend',`<div class="two"><button type="button" class="p" data-pfil>🔎 ${L('Filter','فلٹر')}</button><button type="button" data-prec>📋 ${L('Records','ریکارڈ')}</button></div>`);$('#report').classList.add('choose')};
 document.addEventListener('click',e=>{if(e.target.closest('[data-pfil]'))$('#report')?.classList.remove('choose')});
 results=()=>{pendDraw();results0()};
 draw=()=>{draw0();pendDraw()};
@@ -1219,6 +1219,19 @@ for(const{b,n}of rows){const old=k=>k==='months'?mo(b):b[k]||'',diff=Object.keys
 if(!changed)return say(L('Nothing changed','کوئی تبدیلی نہیں'));if(!save())return;editInv=null;tab=1;draw();say(L('Saved','محفوظ ہو گیا'));askPdf(list,cust)}
 document.addEventListener('click',e=>{const el=e.target.closest('[data-iedit],[data-ecancel],[data-a="add"]');if(!el)return;const add=el.dataset.a==='add';if(add&&!editInv)return;e.preventDefault();e.stopPropagation();
 if(el.dataset.iedit)return editInvoice(+el.dataset.iedit);if(add)return me?.role==='admin'&&saveEdit();editInv=null;tab=1;draw()},true);
+</script>
+<style>
+/* a moving parent drags the fixed Save button with it, so the form only fades in */
+@keyframes fadeonly{from{opacity:0}}
+html body .openfx:has(.sinv),html body .openfx :has(.sinv),html body .openfx .sinv{animation-name:fadeonly!important}
+html body textarea{resize:none!important;box-sizing:border-box;width:100%;min-height:76px;overflow:hidden;field-sizing:content}
+</style>
+<script>
+// older browsers: grow note boxes downwards by script
+if(!CSS.supports('field-sizing','content')){
+const grow=t=>{if(!t.getClientRects().length)return;t.style.height='auto';t.style.height=t.scrollHeight+t.offsetHeight-t.clientHeight+'px'};
+document.addEventListener('input',e=>{if(e.target.tagName==='TEXTAREA')grow(e.target)});
+new MutationObserver(()=>document.querySelectorAll('textarea').forEach(grow)).observe(document.body,{childList:true,subtree:true})}
 </script>
 </body>
 </html>
