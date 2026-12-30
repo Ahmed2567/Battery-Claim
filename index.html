@@ -63,7 +63,7 @@ body{background:radial-gradient(1200px 500px at 50% -120px,#3b5fc433,transparent
 header{flex-wrap:wrap;background:linear-gradient(125deg,#07143a,#163a86 60%,#0b1d4a);border-bottom:3px solid var(--gold);box-shadow:0 8px 24px #0b1d4a55;border-radius:0 0 22px 22px;padding:14px}
 header .mark{box-shadow:0 0 0 2px var(--gold),0 4px 12px #0006}header b{letter-spacing:.6px;background:linear-gradient(90deg,#ffe29a,#f6c453,#fff1c4);-webkit-background-clip:text;background-clip:text;color:transparent}
 .c{border:1px solid var(--line);border-inline-start:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);background:linear-gradient(180deg,var(--card),var(--card))}
-.rec{border-inline-start:6px solid var(--gold)!important}.rec.s-approved{border-inline-start-color:#16a34a!important}.rec.s-rejected{border-inline-start-color:#dc2626!important}.rec.s-officer{border-inline-start-color:#7c3aed!important}
+.rec{border-left:7px solid var(--hl,var(--gold))!important}
 [data-invopen].c{border-inline-start:6px solid var(--gold);align-items:center;transition:transform .12s}[data-invopen].c:active{transform:scale(.98)}
 input,select,textarea,button{border-radius:13px;transition:box-shadow .15s,transform .1s}
 input,select,textarea{border:1.5px solid var(--line)}input:focus,select:focus,textarea:focus{outline:0;border-color:var(--gold);box-shadow:0 0 0 3px #e3a82b55}
@@ -138,10 +138,11 @@ body{text-transform:capitalize}button,select{text-transform:inherit}input,textar
 .br{display:flex;flex-wrap:wrap;border:1px solid #a9c1ee;border-radius:8px;margin:3px 0;background:var(--card)}
 .br>span{flex:1 1 auto;padding:6px 5px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .br>span+span{border-inline-start:1px solid #a9c1ee}.br i{font-style:normal}
-.br.bi{background:#e9d5ff;color:#2e0a4f;border-color:#a855f7;font-size:clamp(12px,3.9vw,16px);flex-wrap:nowrap}.br.bi>span{min-width:0;gap:3px}.br.bi .bn b{font-size:1.15em}
-.br.b3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.br.b3>span{flex-direction:column;justify-content:center;gap:1px;padding:5px 2px;text-align:center;min-width:0}
+.br.bi{background:#c6f6cf;color:#06230f;border-color:#4ade80;font-size:clamp(12px,3.9vw,16px);flex-wrap:nowrap}.br.bi>span{min-width:0;gap:3px}.br.bi .bn b{font-size:1.15em}
+.br.b3{flex-wrap:nowrap;font-size:clamp(8px,2.65vw,13px)}.br.b3>span{flex-wrap:nowrap;justify-content:center;white-space:nowrap;gap:3px;padding:8px 3px}
+.br.b2{flex-wrap:nowrap;font-size:clamp(10px,3vw,13px)}.br.b2>span{flex:1 1 auto;min-width:0}
 .bs.approved b,.bs.rejected b{border-radius:99px;padding:1px 10px;background:#bbf7c4;color:#06230f}.bs.rejected b{background:#fecaca}
-.rec>button[data-iedit],.rec>button[data-u1]{display:inline-block;width:calc(50% - 4px);margin-inline:2px;vertical-align:top}
+.rec button{display:block;width:100%;box-sizing:border-box;margin:6px 0}
 </style>
 </head>
 <body><main>
@@ -190,7 +191,7 @@ const HL={rejected:'#fca5a5',delivered:'#86efac',approved:'#93c5fd',officer:'#d8
 const hl=list=>HL[['hold','officer','approved','rejected','delivered'].find(k=>list.some(b=>stage(b)===k))||'hold'];
 function infoHead(b,list){const walk=b.cust==='Cash in Hand';return `<b style="display:inline-block;background:${hl(list||[b])};color:#111;padding:2px 10px;margin:4px 0;border-radius:6px;font-size:19px">${esc(b.cust)}${walk&&b.person?' — '+esc(b.person):''}${walk&&b.phone?' · '+esc(b.phone):''}</b>`}
 function bcard(b){const c=(i,k,v,x='')=>`<span class="${x}"><i>${i}</i>${k?k+': ':''}<b>${v}</b></span>`,row=(...a)=>`<div class="br">${a.join('')}</div>`,st={received:'Pending',officer:'Officer Wait',approved:'Approved',rejected:'Rejected'}[b.st]||b.st;
-return `<div class="bc" dir="ltr">${row(c('📅','Date',dmy(b.rec)),c('🧾','Invoice No','CL# '+esc(b.claim||b.id)))}${row(c('🔋','',esc(b.item),'bn'),c('','Code',bd(b.code))).replace('br','br bi')}<div class="br b3"><span>Sale Date<b>${dmy(b.sale)}</b></span><span>Warranty<b>${esc(b.months)} Months</b></span><span class="${expired(b.exp)?'exr':''}">Expiry Date<b>${dmy(b.exp)}</b></span></div>${row(c('👤','Claim Type',esc(b.type)),c(b.st==='rejected'?'❌':b.st==='approved'?'✅':'🕒','Status',st,'bs '+b.st))}${row(b.dlv?`<span><i>🚚</i><b>✅ Item Delivered: ${dmy(b.dlv)} By ${esc(b.dlvBy)}</b></span>`:b.ret?`<span><i>↩️</i><b>Item Returned: ${esc(b.ret)}</b></span>`:`<span><i>🚚</i><b>Item Not Delivered</b></span>`)}${row(c('📝','Entry By',esc(by(b))),`<span><b>${b.adj?'Adjusted':b.btr?'In BTR: '+bd(b.btr):'Not In BTR'+(b.st==='approved'&&!b.dlv?' · Still In Shop':'')}</b></span>`)}</div>`}
+return `<div class="bc" dir="ltr">${row(c('📅','Date',dmy(b.rec)),c('🧾','Invoice No','CL# '+esc(b.claim||b.id)))}${row(c('🔋','',esc(b.item),'bn'),c('','Code',bd(b.code))).replace('br','br bi')}<div class="br b3"><span>Sale: <b>${dmy(b.sale)}</b></span><span>Warranty: <b>${esc(b.months)} Months</b></span><span class="${expired(b.exp)?'exr':''}">Expiry: <b>${dmy(b.exp)}</b></span></div>${row(c('👤','Claim Type',esc(b.type)),c(b.st==='rejected'?'❌':b.st==='approved'?'✅':'🕒','Status',st,'bs '+b.st)).replace('br','br b2')}${row(b.dlv?`<span><i>🚚</i><b>✅ Item Delivered: ${dmy(b.dlv)} By ${esc(b.dlvBy)}</b></span>`:b.ret?`<span><i>↩️</i><b>Item Returned: ${esc(b.ret)}</b></span>`:`<span><i>🚚</i><b>Item Not Delivered</b></span>`)}${row(c('📝','Entry By',esc(by(b))),`<span><b>${b.adj?'Adjusted':b.btr?'In BTR: '+bd(b.btr):'Not In BTR'+(b.st==='approved'&&!b.dlv?' · Still In Shop':'')}</b></span>`)}</div>`}
 function info(b,noHead){return `<div>${noHead?'':infoHead(b)+'<br>'}${b.photo?`<img alt="battery" src="${ea(b.photo)}">`:''}${bcard(b)}
 ${b.apNote&&b.st!=='rejected'?'<br><b>📝 منظوری نوٹ: '+ea(b.apNote)+'</b>':''}${b.why?'<br><b class="stt st-rejected">ریجیکٹ وجہ: '+ea(b.why)+'</b>':''}${b.dlv&&b.dlvn?'<br><b><bdi>'+esc(b.dlvn)+'</bdi></b>':''}${b.ret&&b.retn?'<br>'+L('Return details','واپسی تفصیل')+': <bdi>'+esc(b.retn)+'</bdi>':''}
 <details><summary>مکمل ہسٹری</summary>${b.h.map(h=>`<div>${h.at} — ${esc(h.by)}: ${ea(h.text)}</div>`).join('')}</details></div>`}
@@ -342,7 +343,7 @@ const nav=e.target.closest('[data-cm]');if(nav)return moveMonth(+nav.dataset.cm)
 const day=e.target.closest('[data-day]');if(!day||!calRow?.isConnected)return;
 calRow.querySelector('.sale').value=day.dataset.day;calRow.querySelector('[data-cal]').textContent=dmy(day.dataset.day);shut();expiries();openType(calRow)});
 const retDraft={};document.addEventListener('input',e=>{const k=e.target.dataset?.retn;if(k)retDraft[k]=e.target.value});
-function card(b){return `<div class="c rec s-${b.st}">${info(b)}${me.role==='admin'?`<button data-iedit="${b.id}">✎ ${L('Edit invoice','انوائس ایڈٹ')}</button>`:''}
+function card(b){return `<div class="c rec s-${b.st}" style="--hl:${hl([b])}">${info(b)}${me.role==='admin'?`<button data-iedit="${b.id}">✎ ${L('Edit invoice','انوائس ایڈٹ')}</button>`:''}
 ${b.st==='officer'?`<div class="c w"><b>${L('Officer inspection pending','افسر کا معائنہ باقی')}</b><br><small>${L('On hold until the company officer checks it. Approve after inspection.','کمپنی کا افسر چیک کرے گا، منظوری کے بعد اپروو کریں۔')}</small></div>`:''}
 ${b.st==='received'?`<button data-a="officer" data-i="${b.id}">⏳ ${L('Hold for officer inspection','کمپنی افسر کے انتظار میں رکھیں')}</button>`:''}${b.st==='received'||b.st==='officer'?`<button class="p" data-a="approve" data-i="${b.id}">منظور کریں</button>
 <select id="why${b.id}"><option value="">ریجیکٹ کی وجہ چنیں</option>${reasons().filter(x=>!['دیگر','Other','Custom'].includes(x)).map(x=>`<option value="${ea(x)}">${ea(x)}</option>`).join('')}<option value="__c">${L('Custom (write your own)','کسٹم (خود لکھیں)')}</option></select>${me.role==='admin'?`<button type="button" data-rr="open">✏️ ${L('Edit reject reasons','ریجیکٹ وجوہات تبدیل کریں')}</button>`:''}<input id="whyc${b.id}" placeholder="${L('Write the reason','وجہ لکھیں')}" hidden><button data-a="reject" data-i="${b.id}">ریجیکٹ کریں</button>`:''}
@@ -880,7 +881,7 @@ try{const x=el.dataset.e==='xls';if(!x)return await fullPdf(el);await give('batt
 setLang();
 if('serviceWorker' in navigator&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>g.update()).catch(()=>{});
 // login screen: load a newer version as soon as the server has one
-const VER='1.9.0',verNum=v=>String(v||0).split('.').reduce((t,x)=>t*1000+ +x,0),newer=async()=>{if(me)return;try{const t=await(await fetch('index.html?u='+Date.now(),{cache:'no-store'})).text(),n=(t.match(/Battery claims v(\d+\.\d+\.\d+)/)||[])[1];if(verNum(n)>verNum(VER)&&!me&&!location.search.includes('v='+n))location.replace('./?v='+n)}catch(e){}};
+const VER='2.0.0',verNum=v=>String(v||0).split('.').reduce((t,x)=>t*1000+ +x,0),newer=async()=>{if(me)return;try{const t=await(await fetch('index.html?u='+Date.now(),{cache:'no-store'})).text(),n=(t.match(/Battery claims v(\d+\.\d+\.\d+)/)||[])[1];if(verNum(n)>verNum(VER)&&!me&&!location.search.includes('v='+n))location.replace('./?v='+n)}catch(e){}};
 document.addEventListener('click',e=>{if(e.target.closest('[data-upd]'))location.replace('./?r='+Date.now())});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)newer()});newer();
 // no login flash while a remembered session is opening
@@ -1122,7 +1123,7 @@ function cardGroups(hits,max=50,only){hits=[...hits].sort(byNo);const keys=[...n
 return keys.map(k=>{const list=map.get(k),f=list[0];if(list.length<2)return card(f);
 const adm=b=>me.role!=='admin'?'':lastStep(b)?`<button data-u1="${b.id}">↩ ${lastStep(b)}</button>`:`<button data-x="del" data-i="${b.id}">${L('Delete claim','کلیم ڈیلیٹ')}</button>`;
 const dl=b=>b.st==='approved'&&!b.dlv?`<button data-a="dlv" data-i="${b.id}">🔋 ${L('New battery delivered','نئی بیٹری دے دی')} — ${esc(b.code)}</button>`:'';
-return card(f).replace(/<button data-a="dlv"[^]*?<\/button>/,'').replace(info(f),()=>`<b>🧾 ${L('One invoice','ایک انوائس')} · ${list.length} ${L('batteries','بیٹریاں')}</b>`+infoHead(f,list)+list.map(b=>`<div style="border-top:1px solid var(--line);padding:6px 0">${info(b,1)}${dl(b)}${adm(b).replace('</button>',()=>' — '+esc(b.code)+'</button>')}</div>`).join('')).split(adm(f)+'</div>').join('</div>').replace('<div class="c rec',`<div data-g="${list.map(b=>b.id).join(',')}" class="c rec`)}).join('')||'<p>کوئی ریکارڈ نہیں</p>'}
+return card(f).replace(/<button data-a="dlv"[^]*?<\/button>/,'').replace(info(f),()=>`<b>🧾 ${L('One invoice','ایک انوائس')} · ${list.length} ${L('batteries','بیٹریاں')}</b>`+infoHead(f,list)+list.map(b=>`<div style="border-top:1px solid var(--line);padding:6px 0">${info(b,1)}${dl(b)}${adm(b).replace('</button>',()=>' — '+esc(b.code)+'</button>')}</div>`).join('')).split(adm(f)+'</div>').join('</div>').replace('<div class="c rec',`<div data-g="${list.map(b=>b.id).join(',')}" class="c rec`).replace(/--hl:#\w+/,'--hl:'+hl(list))}).join('')||'<p>کوئی ریکارڈ نہیں</p>'}
 addEventListener('click',e=>{const el=e.target.closest('[data-g] [data-a]');if(!el)return;const a=el.dataset.a;if(!['approve','officer','reject','ret'].includes(a))return;
 e.preventDefault();e.stopPropagation();if(!me||me.role!=='admin'&&!me.p.status)return say('اجازت نہیں',1);
 const card_=el.closest('[data-g]'),first=el.dataset.i,val=id=>(card_.querySelector('#'+id+first)?.value||'').trim();
